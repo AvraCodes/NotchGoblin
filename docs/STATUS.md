@@ -18,7 +18,8 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
-- Nothing. Planning and setup are merged; M0 starts with issue #3.
+- M0 #3: pillar folder skeleton, a README per pillar and `.env.example` (PR open). Next: #4
+  `project.yml`.
 - Done 2026-12-05: Dependabot #17 (setup-node v7.1.0) merged after Claude's review; Claude
   now owns CI/CD (CLAUDE.md §7).
 
