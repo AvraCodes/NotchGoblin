@@ -135,13 +135,13 @@ need the real thing.
 
 | Seam | Real | Fake in tests |
 | --- | --- | --- |
-| `Clock` | Wall time plus time since boot | Settable time, simulated reboot |
-| `SecureStore` | Keychain | In memory |
-| `LicenseTransport` | URLSession to the licence server | `URLProtocol` stub with fixture tokens |
-| `ScreenProvider` | `NSScreen` | 14"/16" notched, external, no-notch fixtures |
-| `PointerEventSource` | Tracking area + monitors | Scripted events |
-| `PasteboardSource` | `NSPasteboard.general` | Scripted copies (including concealed types) |
-| `SessionState` | NSWorkspace notifications | Scripted lock/sleep/wake |
+| `Clock` (M0) | Wall time plus time since boot | Settable time, simulated reboot |
+| `SecureStore` (M0) | Keychain | In memory |
+| `LicenseTransport` (M5) | URLSession to the licence server | `URLProtocol` stub with fixture tokens |
+| `ScreenProvider` (M0) | `NSScreen` | 14"/16" notched, external, no-notch fixtures |
+| `PointerEventSource` (only if S1 tests need it) | Tracking area + monitors | Scripted events |
+| `PasteboardSource` (M3) | `NSPasteboard.general` | Scripted copies (including concealed types) |
+| `SessionState` (M0) | NSWorkspace notifications | Scripted lock/sleep/wake |
 
 ## 10. Permissions (each asked at first use, never at launch)
 
