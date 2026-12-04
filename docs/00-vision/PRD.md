@@ -47,7 +47,7 @@ Droppy's assets or text. Ideas to put to him as they come up:
 - After 72 hours without a key, the app stops working: the shelf and all modules are
   locked. You can still open the window to enter a key or buy one, and get your shelved
   files back.
-- Refunds (**Q8**: window and policy).
+- Refunds: **7 days** (Q8, Avra 2026-12-05). The policy wording is Avra's.
 - **"Not hackable":** see `docs/03-licensing/LICENSING.md`. No app that runs offline on a
   user's own machine can be made impossible to crack. Our goal is to make cracking costly,
   make each crack short-lived, and catch shared keys, while never hurting paying users.
