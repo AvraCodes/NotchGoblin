@@ -60,7 +60,9 @@ All bots are **advisory**: they comment and label, they never merge or block. Av
 | Dependabot | `.github/dependabot.yml` | Monthly grouped update PRs (Actions now; Swift/npm when those folders exist) | Free |
 
 Labels: `area/*` (one per pillar), `size/XS…XL` (L and XL mean "consider splitting"),
-`skip-status` (a tiny fix that may skip the STATUS.md rule), plus GitHub's defaults.
+`type/task`, `type/spike`, `bug`, `agent/<owner>`, `needs-avra`, `blocked`, `plan-review`,
+and `skip-status` (a tiny fix that may skip the STATUS.md rule). Issue templates: task,
+spike, bug (`.github/ISSUE_TEMPLATE/`).
 
 **Branch rule to add once CI has run green once (Avra, in repo settings):** require `ci-ok`
 on main. GitHub's dependency-review action is not used: it needs Advanced Security (paid)
