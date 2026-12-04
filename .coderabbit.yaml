@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit: an AI reviewer that comments on pull requests.
+#
+# Big picture: CodeRabbit reviews PRs that target main, once when opened. Its free reviews
+# are limited (and fuller reviews on private repos may need a paid plan: check before
+# relying on it), so re-reviews are on request ("@coderabbitai review"). Our own two AI
+# reviewers (ai-review.yml, free via GitHub Models) review every PR. Reviews are advisory:
+# they never block a merge. Avra merges by hand.
+
+language: en-GB
+
+reviews:
+  profile: chill                  # real problems, not style nits (SwiftLint does those)
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: true
+  poem: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: false
+
+  # House rules for each area (from CLAUDE.md, ADR-0003, LICENSING.md).
+  path_instructions:
+    - path: "App/**"
+      instructions: >-
+        Swift 6 strict concurrency, @MainActor for UI, @Observable models. Every file starts
+        with a header comment explaining its place in the flow; blocks have short plain
+        comments. Native Liquid Glass only: .glassEffect, GlassEffectContainer, glass button
+        styles, NSGlassEffectView. Flag any Material, blur, shader or image imitating glass.
+        Never log clipboard contents, file names or licence keys. Nothing polls while the
+        shelf is closed except where ARCHITECTURE.md allows it.
+    - path: "App/Licensing/**"
+      instructions: >-
+        Security code (docs/03-licensing/LICENSING.md). Only the public key ships. Tokens
+        must check signature, typ, kid, device and expiry. Flag any path where a failed
+        check grants access, any crash used as a lock, or anything that punishes a paying
+        user offline.
+    - path: "LicenseServer/**"
+      instructions: >-
+        Cloudflare Worker + D1. Webhooks verified (HMAC over the raw body, constant-time,
+        idempotent by event id). No secrets in code; never log bodies, keys, tokens, emails
+        or device hashes. Rate limits on activation and trial endpoints. Tests for every
+        endpoint.
+    - path: "Website/**"
+      instructions: >-
+        Static, fast, accessible. No competitor copy, names or art. No analytics or trackers
+        without an ADR. Real app screenshots only.
+    - path: ".github/**"
+      instructions: >-
+        Check for untrusted PR data used in run scripts or prompts, over-broad permissions,
+        pull_request_target misuse, and unpinned third-party actions.
+
+chat:
+  auto_reply: true

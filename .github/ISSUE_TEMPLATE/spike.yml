@@ -1,0 +1,31 @@
+name: Spike
+description: A throwaway experiment that answers a platform question; closed by an ADR PR
+title: "spike(pillar): question in plain words"
+labels: ["type/spike"]
+assignees: ["AvraCodes"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations: { required: true }
+  - type: textarea
+    id: rule
+    attributes:
+      label: Pass / fail rule (decided before starting)
+    validations: { required: true }
+  - type: input
+    id: owner
+    attributes:
+      label: Owner agent
+    validations: { required: true }
+  - type: input
+    id: hardware
+    attributes:
+      label: macOS versions and hardware to run on
+      placeholder: "macOS 27 on a 14\" MacBook Pro + macOS 26 VM"
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      value: "Branch spike/<name> (never merged) + ADR in docs/04-decisions + screenshots"

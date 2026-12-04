@@ -1,0 +1,173 @@
+# CI: the checks every PR must pass before it merges into main (ported from Project_Adrian).
+#
+# Big picture: these jobs run on every pull request, and again on main after each merge so a
+# broken main shows up at once:
+#   changes      (Linux, seconds) works out which pillars exist and which ones this PR touched
+#   app          (macOS) make lint + make test for the Swift app: only when App/, AppTests/,
+#                project.yml, the Makefile or lint config changed, because macOS runners use
+#                10x the free minutes on a private repo
+#   server       (Linux) typecheck + vitest for LicenseServer/ (Cloudflare Worker)
+#   website      (Linux) build for Website/
+#   conventions  (Linux) commit messages, STATUS.md updated, no secrets, no imitated glass
+# A job whose pillar doesn't exist yet reports green with a note instead of never arriving, so
+# early docs-only PRs aren't blocked. GitHub's dependency-review action is not used: on a
+# private repo it needs GitHub Advanced Security (paid).
+
+name: CI
+
+on:
+  pull_request:
+    # "edited" re-runs checks when a stacked PR's base branch changes to main.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+
+# A new push to the same PR cancels the older run. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Read-only token: CI never writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.detect.outputs.app }}
+      server: ${{ steps.detect.outputs.server }}
+      website: ${{ steps.detect.outputs.website }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # A pillar "needs checking" when it exists and this PR (or push) changed it.
+      - name: Detect changed pillars
+        id: detect
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            changed=$(git ls-files)
+          else
+            changed=$(git diff --name-only "$(git merge-base "$BASE" "$HEAD")" "$HEAD")
+          fi
+          check() { # $1 = output name, $2 = file that proves the pillar exists, $3 = path regex
+            if [ -f "$2" ] && grep -qE "$3" <<<"$changed"; then echo "$1=true"; else echo "$1=false"; fi
+          }
+          {
+            check app project.yml '^(App/|AppTests/|project\.yml|Makefile|\.swiftlint\.yml|\.swift-format)'
+            check server LicenseServer/package.json '^LicenseServer/'
+            check website Website/package.json '^Website/'
+          } | tee -a "$GITHUB_OUTPUT"
+
+  app:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    # macOS 26+ with Xcode 26+ is required for native Liquid Glass (ADR-0003).
+    # VERIFY on the first app PR that this runner label exists; fall back to macos-latest
+    # plus xcode-select if not.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tools (xcodegen, swiftlint, swift-format)
+        run: brew install xcodegen swiftlint swift-format
+      - name: Lint
+        run: make lint
+      - name: Generate the project and test
+        # Unit tests only: they never touch the network, the real Keychain or permission
+        # prompts. Integration tests (make test-integration) run by hand.
+        run: make project && make test
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: LicenseServer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: LicenseServer/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests (vitest + local D1, no network, test keys generated at run time)
+        run: npm test
+
+  website:
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Website/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  conventions:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # full history, so we can compare the PR against its base
+          persist-credentials: false
+      # The check script comes from the TARGET branch, so a PR can't switch off its own
+      # secret check. Only the very first PR (before main has the script) uses its own copy.
+      - name: Check commits, STATUS.md, secrets and imitated glass
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          script="$RUNNER_TEMP/check-conventions.sh"
+          if ! git show "origin/$BASE_REF:.github/scripts/check-conventions.sh" > "$script" 2>/dev/null; then
+            echo "::warning::check-conventions.sh not on $BASE_REF yet; using the PR's copy (first PR only)."
+            cp .github/scripts/check-conventions.sh "$script"
+          fi
+          bash "$script"
+
+  # One check to require in branch rules: green when every job above passed or was skipped
+  # because its pillar was untouched.
+  ci-ok:
+    if: always()
+    needs: [changes, app, server, website, conventions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All required jobs passed or were skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::A CI job ended as $r"; exit 1 ;; esac
+          done

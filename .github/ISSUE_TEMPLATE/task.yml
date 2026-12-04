@@ -1,0 +1,40 @@
+name: Task
+description: One PR-sized piece of a milestone from docs/02-plan/IMPLEMENTATION_PLAN.md
+title: "type(pillar): what changes"
+labels: ["type/task"]
+assignees: ["AvraCodes"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two plain sentences. Link the plan section.
+    validations: { required: true }
+  - type: input
+    id: owner
+    attributes:
+      label: Owner agent
+      placeholder: macos-engineer
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: Files and folders in scope
+      description: Nothing outside this list may change.
+    validations: { required: true }
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      placeholder: "#12, #13 (or none)"
+  - type: textarea
+    id: check
+    attributes:
+      label: Acceptance check
+      description: How we prove it works (commands, tests, screenshots).
+    validations: { required: true }
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: [XS, S, M, L]

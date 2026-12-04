@@ -1,0 +1,25 @@
+name: Bug
+description: Something that doesn't work as the docs say
+title: "fix(pillar): what is wrong"
+labels: ["bug"]
+assignees: ["AvraCodes"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: macOS version, Mac model, display setup
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: Logs or screenshots (never paste clipboard contents, file names or licence keys)

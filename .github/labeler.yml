@@ -1,0 +1,45 @@
+# Which "area/…" label a PR gets, based on the files it touches (used by labels.yml).
+# One label per pillar (CLAUDE.md §2), so a glance at the PR list shows what each touches.
+
+area/notch:
+  - changed-files:
+      - any-glob-to-any-file: App/Notch/**
+area/shelf:
+  - changed-files:
+      - any-glob-to-any-file: App/Shelf/**
+area/modules:
+  - changed-files:
+      - any-glob-to-any-file: App/Modules/**
+area/settings:
+  - changed-files:
+      - any-glob-to-any-file: App/Settings/**
+area/design:
+  - changed-files:
+      - any-glob-to-any-file: [App/DesignSystem/**, docs/07-design/**]
+area/licensing:
+  - changed-files:
+      - any-glob-to-any-file: [App/Licensing/**, docs/03-licensing/**]
+area/server:
+  - changed-files:
+      - any-glob-to-any-file: LicenseServer/**
+area/security:
+  - changed-files:
+      - any-glob-to-any-file: [App/Licensing/**, LicenseServer/**, "**/*.entitlements", scripts/**]
+area/website:
+  - changed-files:
+      - any-glob-to-any-file: Website/**
+area/tests:
+  - changed-files:
+      - any-glob-to-any-file: [AppTests/**, "LicenseServer/test/**"]
+area/release:
+  - changed-files:
+      - any-glob-to-any-file: [scripts/**, project.yml]
+area/growth:
+  - changed-files:
+      - any-glob-to-any-file: [docs/08-growth/**, docs/09-research/**, docs/00-vision/MARKET_AND_USERS.md]
+area/docs:
+  - changed-files:
+      - any-glob-to-any-file: [docs/**, "*.md", .claude/**]
+area/ci:
+  - changed-files:
+      - any-glob-to-any-file: [.github/**, Makefile, .coderabbit.yaml]

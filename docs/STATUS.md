@@ -18,7 +18,9 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
-- Merging PR #1, then PR #2 (CI and bots) once its CI is green against main.
+- PR #2 (CI and bots): security review fixes applied (secret scan over every commit with
+  more patterns, conventions script loaded from the base branch, the AI reviewer never runs
+  the PR's own script). Merge once `ci-ok` is green.
 
 ## Next
 1. M0, in issue order: #3 skeleton → #4 project → #5 lint / #6 seams → #7 NotchGeometry →

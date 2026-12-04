@@ -1,0 +1,18 @@
+# Dependabot: keeps dependencies up to date with small, reviewable PRs.
+#
+# Big picture: once a month, Dependabot checks the GitHub Actions versions used by our
+# workflows and opens one grouped PR. Swift packages (Sparkle) and the licence server's npm
+# packages get their own entries when those folders exist (M5/M6). Security fixes arrive as
+# soon as an advisory is published (enable Dependabot security updates in repo settings).
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
