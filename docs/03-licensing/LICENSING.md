@@ -1,6 +1,6 @@
 # Licensing: the 72-hour trial and lifetime keys
 
-Status: proposed design (ADR-0005, pending Avra's choices in Q1, Q3, Q5). Every change to
+Status: proposed design v0.2 (ADR-0005; plan-review round 1 folded in; Q5, Q14 open). Every change to
 this design or its code is reviewed by the `security-reviewer` agent.
 
 ## 1. The honest truth about "not hackable"
@@ -14,10 +14,11 @@ impossible to crack, and the big commercial apps get cracked too. So our goals a
 2. **Forged keys are impossible:** keys are signed with a private key that never leaves our
    server, so nobody can build a key generator.
 3. **Shared or leaked keys get caught and revoked** through activation limits.
-4. **A crack goes stale:** each version moves its checks around, and cracked builds can't
-   auto-update.
+4. **A crack goes stale:** each version moves its checks around. (Gating updates gives no
+   protection, because the DMG is a free download, so updates stay public.)
 5. **Paying users are never punished:** the app works offline for a long time and never
-   locks someone out because our server is down.
+   locks someone out because our server is down. Honest trial users are not punished
+   either: doubtful cases freeze or extend the trial, never cut it short.
 
 ## 2. Trial (72 hours)
 
@@ -25,37 +26,61 @@ The trial starts at first launch, and three sources record that time:
 
 | Where | What | Why |
 | --- | --- | --- |
-| Keychain item (a hidden item, not in UserDefaults) | First-launch time and a random install ID, signed with an HMAC key derived inside the app | Survives deleting the app or its preferences |
-| Licence server: `POST /trial/start` with a device fingerprint hash | The server records its own first-seen time and returns a **signed trial token** with `starts_at` and `expires_at` | Our clock, not the user's; survives a Keychain wipe |
-| A file in Application Support, mirroring the Keychain item | Same data | Lets us spot tampering when the three disagree |
+| Keychain item (a hidden item, not in UserDefaults) | First-launch time and a random install ID, with an HMAC whose key is derived inside the app. This is obfuscation, not a secret | Survives deleting the app or its preferences |
+| Licence server: `POST /trial/start` with the device hash | The server records its own first-seen time. For a device it already knows, it returns that **first** time. It returns a **signed trial token** (`typ: "trial"`, `kid`, `starts_at`, `expires_at`, `device_hash`) | Our clock, not the user's; survives a Keychain wipe |
+| A file in Application Support, mirroring the Keychain item | Same data | Lets us spot tampering when the sources disagree |
 
-Rules:
-- The trial ends at the **earliest** `expires_at` from any source we trust.
-- **Changing the clock:** we store the highest time we have ever seen, using the monotonic
-  clock plus a "last seen" timestamp. If the wall clock goes backwards by more than an
-  hour, we assume the trial has run out (with a support link for genuine time-zone
-  problems).
-- **Offline at first launch:** the local trial still runs. We try the server again in the
-  background, and the trial must be confirmed by the server before hour 72, otherwise it
-  ends anyway.
-- **Device fingerprint** = SHA-256 of (the hardware UUID + a per-app salt). It never leaves
-  the Mac in raw form.
+**The trial is one pure function:** `TrialClock.evaluate(sources, wallNow, uptime,
+highWater) -> TrialState`, tested row by row against this decision table:
+
+| Situation | Result |
+| --- | --- |
+| Sources agree | Trial ends at `starts_at + 72h` |
+| Sources disagree | Use the **earliest** start time we trust: a valid server token, then the Keychain, then the mirror |
+| Keychain wiped, server knows the device | The server's first-seen time comes back |
+| Offline at first launch, server never reached | The local trial runs (Keychain + high-water mark). We retry quietly. **No hard lock** for never reaching the server |
+| Wall clock moved **back** | The trial **freezes** at the highest time we have seen. It doesn't end early. Time since boot plus the stored high-water mark keep counting |
+| Wall clock moved **forward** | Counts as real time (this only hurts the person doing it) |
+| Reboot during the trial | Time since boot resets; the high-water mark and wall time carry on |
+
+- **The device hash** is SHA-256 of (the hardware UUID + a per-app salt). The raw UUID never
+  leaves the Mac. The app recomputes the hash and compares it with every token it gets.
+- **Notices:** the user gets a quiet in-shelf notice at 24h and 2h before the end. At hour
+  72 the shelf shows the locked state. Onboarding says plainly: "We check in once to start
+  your trial. We send a random device ID, never your files or clipboard."
+- **Locked state:** shelved files can still be dragged out or revealed. Clipboard history
+  can be read, exported or cleared. The system HUDs come back. The clipboard watcher stops.
+  New drops are refused with a reason. Buy, Enter key and Paste key are always visible.
 
 ## 3. Licence keys
 
-- **The key format** the buyer receives: `NG-XXXXX-XXXXX-XXXXX-XXXXX`. This is only a short
-  identifier; it is *not* trusted on its own.
+- **The key format** the buyer receives: `NG-XXXXX-XXXXX-XXXXX-XXXXX`, generated with
+  `crypto.getRandomValues`. It is only a short identifier; it is *not* trusted on its own.
 - **Activation:** the app sends `POST /activate` with `{key, device_hash, app_version}`.
-  The server checks the key exists, isn't revoked, and has a free seat (**Q5**). It returns
-  a **licence token**: a JSON payload `{key_id, device_hash, seats, issued_at,
-  refresh_after, edition}` signed with **Ed25519**.
-- **The app verifies the token offline** using the public key compiled into the app (the
-  key appears in several places in the binary, split up and checked separately).
-- **Refresh:** every 30 days the app quietly asks the server to refresh the token. If the
-  server can't be reached, the app keeps working for a **60-day grace period**, then shows
-  a gentle banner. It locks only after 90 days offline (**Q14**: OK?).
-- **Deactivation:** in Settings, "Move licence to another Mac" frees the seat. Avra can
-  revoke keys (for chargebacks or refunds) with a small admin command.
+  The server checks the key exists, isn't revoked, and has a free seat (**Q5**: 2 Macs
+  recommended). Activating again on the same Mac doesn't use another seat. It returns a
+  **licence token** signed with **Ed25519**: `{typ: "licence", kid, key_id, device_hash,
+  seats, issued_at, refresh_after, expires_at, edition}`.
+- **The app verifies every token offline**: signature, `typ` (a trial token is never
+  accepted as a licence), `kid`, device hash and expiry. The verifier takes the public key
+  as a parameter: tests pass a test key pair, and only the app's startup code passes the
+  real one. The real public keys (the current one and the next one, for rotation) appear in
+  several places in the binary, split up and checked separately.
+- **Refresh and refunds:**
+  - Under 14 days old: refresh daily, tokens expire after 14 days. This covers the 7-day
+    refund window, so a refunded key stops working within about a day of going online.
+  - Older keys: refresh every 30 days. Offline, the app keeps working with a gentle banner
+    after 60 days.
+  - Whether an activated, unrevoked key ever locks for being offline is **Q14**.
+    Recommendation: never lock it; only show the banner.
+  - The high-water clock rule also applies to token expiry. A paying user is never locked
+    by a clock problem.
+- **Moving and resetting:** "Move licence to another Mac" in Settings frees the seat. If
+  the old Mac is dead or sold, the key can reset its own seats. Moves and resets are capped
+  at 3 per 30 days (**Q28**), so one key can't be passed around a group.
+- **Paste key** and key entry are both in Settings and on the locked screen. A
+  `notchgoblin://activate?key=` link from the purchase page is **later**, after a security
+  review.
 - The token is stored in the Keychain, bound to the device hash, so copying it to another
   Mac fails.
 
@@ -63,50 +88,82 @@ Rules:
 
 - **Hardened runtime, code signing with Developer ID, and notarisation** (needs an Apple
   Developer account: **Q2**).
-- **A code-signature self-check** at launch and at random times later:
-  `SecStaticCodeCheckValidity` on our own bundle. A patched binary fails this check.
+- **A code-signature self-check** at launch and at random times later: run
+  `SecStaticCodeCheckValidity` with `kSecCSStrictValidate` against a requirement pinned to
+  our Team ID (`anchor apple generic and certificate leaf[subject.OU] = "<TEAMID>"`). A
+  re-signed, patched binary fails it, and the app falls back to the locked state; it never
+  crashes. The check is skipped in Debug and test builds, so dev builds don't lock
+  themselves out.
 - **Several separate checks:** the licence state is checked in more than one place (the
   shelf opening, module loading, a timer), with no single `isLicensed` bool to flip. The
   places change between releases.
-- **Server-gated features:** auto-updates (Sparkle appcast) need a valid licence token for
-  the download URL. Cracked builds stay on old versions.
-- **No secrets in the app.** Only the *public* verification key ships. The signing key
-  lives only on the licence server, as a secret environment variable.
+- **Updates are public** (Sparkle 2, EdDSA-signed appcast). Gating them would protect
+  nothing.
+- **No secrets in the app.** Only the *public* verification keys ship. The Ed25519 signing
+  key is a Worker secret, with an offline backup: losing it would break every token. The
+  Sparkle EdDSA key lives in Avra's Keychain with an offline backup, never in CI or git.
 - We do **not** use heavy obfuscation or anti-debugging tricks. They cause crashes, false
   alarms from antivirus tools and App Review-style problems, while giving little real
   protection.
+- **Logs:** never log keys, tokens, emails, device hashes, clipboard contents or file names,
+  in the app (`os.Logger`, never `privacy: .public` for these) or in the Worker (no request
+  bodies, including on error paths and in `wrangler tail`).
 
-## 5. Licence server (smallest that works)
+## 5. Licence server (Cloudflare Workers + D1, Q3 answered)
 
-Endpoints: `POST /trial/start`, `POST /activate`, `POST /refresh`, `POST /deactivate`,
-`POST /webhook/payment` (creates and emails a key after payment), and an admin
-`POST /revoke`.
+**Endpoints:** `POST /trial/start`, `POST /activate`, `POST /refresh`, `POST /deactivate`,
+`POST /reset-seats`, `POST /webhook/payment`. There is **no admin endpoint**: Avra revokes a
+key with a `wrangler d1 execute` script, so there is no endpoint to attack.
 
-Data per key: `key_id, key_hash, email_hash, created_at, revoked, seats, activations[]`.
-Raw keys are stored only as hashes. Email is kept only as long as the payment provider and
-tax rules require.
+**Data (D1):**
+- `keys(key_id, key_hmac, email_hmac, created_at, revoked_at, seats, moves_30d)`
+- `activations(key_id, device_hash, app_version, activated_at, last_refresh_at,
+  UNIQUE(key_id, device_hash))`
+- `trials(device_hash UNIQUE, first_seen_at)`
+- `webhook_events(event_id UNIQUE, received_at)`
 
-Hosting options (**Q3**):
-- **A) Cloudflare Workers + D1** (free tier, $0, global, no server to patch). TypeScript.
-- **B) A small FastAPI service on the existing Azure VM** (no new account; the same Python
-  stack as Adrian, but it shares a 1 GB VM and its uptime with Adrian).
-- **C) The payment provider's built-in licence keys** (for example, Lemon Squeezy
-  licences): no server of our own, but there are no signed offline tokens and we depend on
-  their API.
+Keys and emails are stored as HMACs with a server pepper secret, never as plain hashes (an
+email list could reverse those). Email is kept only as long as the payment provider and tax
+rules require.
 
-Recommendation: **A**, with the payment provider as **merchant of record** (it handles
-sales tax and VAT worldwide: **Q1**, **Q15**).
+**The webhook:**
+1. Verify the provider's HMAC over the **raw** body, before parsing, with a constant-time
+   compare, and check the timestamp tolerance.
+2. Insert into `webhook_events` first. A repeated event does nothing.
+3. `order paid` → mint a key. `refund`, `chargeback` and `dispute` → revoke it (any
+   refund, not only within 7 days). Unknown events → 200, ignored.
+
+**Rate limits:** the Workers Rate Limiting binding, per IP and per key, on `/activate`,
+`/trial/start`, `/deactivate` and `/reset-seats` (VERIFY it is free; otherwise a counter in
+D1). Free-tier limits to remember: 100k requests/day, 100k D1 writes/day, 10 ms CPU per
+request. Ed25519 signing fits.
+
+**Key recovery in v1:** the merchant of record's receipt and customer portal carry the
+key ($0, no email code). Our own emailed `/recover` is **later**: it needs an email
+provider account.
+
+**Secrets:** `SIGNING_KEY`, `WEBHOOK_SECRET` and `HASH_PEPPER` are Worker secrets. Locally
+they live in `.dev.vars` (git-ignored); `.env.example` lists them. Tests generate their own
+keys at run time. Server tests use vitest with `@cloudflare/vitest-pool-workers` and the
+D1 migrations. Signed-token fixtures in `fixtures/tokens/` are checked by both the Swift
+and the server tests.
 
 ## 6. Threat list (kept up to date by security-reviewer)
 
 | Attack | Defence | Residual risk |
 | --- | --- | --- |
-| Turn the clock back | Monotonic clock plus a high-water mark; server-signed trial | Low |
+| Turn the clock back | High-water mark + time since boot; trial freezes; server-signed trial | Low |
 | Delete the app and its prefs, reinstall | Keychain item plus the server's first-seen record | Low |
 | New macOS user account | The server sees the same device hash | Low |
+| A macOS virtual machine (new hardware UUID) | None practical | Medium: accepted |
 | Key generator | Ed25519 signatures; only the server has the signing key | None |
-| Share a key | Seat limit, activation list, revocation | Medium (until refresh) |
+| Forged webhook ("free key") | HMAC over the raw body, timestamp check, idempotent events | None |
+| Trial token used as a licence | `typ` + `kid` checked on every token | None |
+| Share a key | Seat limit, activation list, moves capped at 3 per 30 days, revocation | Medium |
+| Back up the token, move the licence, restore the token | Device-bound tokens, refresh, move cap | Low |
 | Copy the token to another Mac | Token bound to the device hash | Low |
-| Patch the binary | Signature self-check, scattered checks, update gating | Medium: we accept it |
+| Patch the binary | Team-ID-pinned self-check, scattered checks | Medium: we accept it |
 | Fake licence server (DNS/hosts) | Tokens are signed; a fake server can't sign | None |
-| Replay an old token after a refund | Refresh every 30 days, then revocation applies | Low |
+| Refund and keep using it (blocks our domain) | 14-day token expiry and daily refresh for new keys | Low (up to ~14 days offline) |
+| Lose the signing key | Offline backup; the next key ships in the app (`kid` rotation) | Low |
+| Sparkle feed or key compromise | EdDSA + Developer ID check by Sparkle; key never in CI | Low |

@@ -29,12 +29,16 @@ the rulebook that every UI task and the `design-critic` agent check against.
   glass itself.
 - Glass can't sample other glass, so group nearby glass in **one `GlassEffectContainer`**.
   Apply `.glassEffect` **after** layout and appearance modifiers.
-- `.regular` is the default. Use `.clear` only over bright media (for example, the Now
-  Playing artwork). Use `.identity` to turn glass off conditionally.
+- Use `.regular` everywhere in v1. `.clear` has no adaptive behaviour, so it breaks Reduce
+  Transparency and Increase Contrast. Use `.identity` to turn glass off conditionally.
+  While the shelf is closed, no glass view exists at all.
 - Use tint sparingly and only to mean something (for example, a recording indicator), never
   for decoration.
-- The camera area is solid black; glass starts below it ("black at the camera, glass
-  below").
+- The camera area is solid black. **Closed = only the black notch shape, no glass.**
+  Opening, the glass shelf grows out from under the black cap, which is drawn on top inside
+  the same container. Spike S2 confirms this on real hardware, along with how glass looks
+  in a non-key panel. If it looks foggy when inactive, we stop and ask Avra. We never
+  imitate the glass.
 - Accessibility: the system adapts glass for Reduce Transparency and Increase Contrast. We
   check that our content stays readable, and we swap morphs for fades with Reduce Motion.
 
@@ -46,17 +50,26 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 
 - The closed pill is the notch's width by its height. The open shelf is about 640 × 220 pt
   by default and grows by module. Corner radius follows the notch's curve.
-- Use an 8 pt spacing scale (4 for tight spots). The type scale is SF Pro: 11/13/15/17/22,
-  with `.monospacedDigit()` for timers and stats.
+- Use an 8 pt spacing scale (4 for tight spots). Type uses **semantic system text styles**
+  (`.caption`, `.callout`, `.body`, `.headline`, `.title3`), never raw point sizes, with
+  `.monospacedDigit()` for timers and stats. Hit targets are at least 28 × 28 pt.
+- Exact sizes per screen (the 14", the 16", the island pill, the shelf per module, overflow,
+  thumbnail and row sizes, SF Symbol weight and scale) live in `Tokens.swift` and the specs
+  in `docs/07-design/specs/`. The product-designer writes them in each milestone's D task.
 - Colours: system semantic colours only. There is one accent (Avra's pick, **Q7**), used for
   the selection state and the primary button.
 
 ## 4. Motion
 
 - Default spring: `.smooth(duration: 0.35)`. Opening: `.bouncy(duration: 0.4, extraBounce:
-  0.05)`. Closing is faster than opening.
-- Stagger module cards by 30 ms. Nothing animates longer than 500 ms.
-- Respect Reduce Motion everywhere.
+  0.05)`. Closing: `.smooth(duration: 0.25)`.
+- "Opens in under 120 ms" means the **first frame** appears within 120 ms of the pointer
+  entering the hot zone. The spring may take longer to settle.
+- Stagger module cards by 30 ms. Nothing animates longer than 500 ms. Nothing animates
+  while idle.
+- With Reduce Motion: `.glassEffectTransition(.materialize)` plus a 0.15 s opacity fade,
+  with no bounce and no morph.
+- The `motion-designer` owns the motion tokens in `App/DesignSystem/Motion/`.
 
 ## 5. What reviewers check (design-critic checklist)
 
@@ -64,8 +77,13 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 - [ ] Light, dark, tinted wallpaper, busy wallpaper, full-screen app behind the shelf
 - [ ] Notch on a 14" and 16" MacBook Pro, plus island mode on an external display
 - [ ] Reduce Transparency, Increase Contrast, Reduce Motion, VoiceOver labels
-- [ ] Text contrast over glass: 4.5:1 for body text
-- [ ] Every state designed: empty, loading, error, locked (trial over), permission denied
+- [ ] Text contrast over glass: 4.5:1 for body text, checked on the **three test
+      wallpapers** (plain white, plain black, a busy photo). Text uses `.primary` /
+      `.secondary` hierarchical styles
+- [ ] Every state in §7 designed and screenshotted
+- [ ] The spec in `docs/07-design/specs/` was approved before the code was written
+- [ ] Screenshot matrix: light/dark × notch/island × Reduce Transparency / Increase
+      Contrast / Reduce Motion (`make screenshots` with `-forceIsland` / `-forceOpen`)
 - [ ] Nothing feels like a web page in a window
 
 ## 6. Skills to use (Avra's list: use the best design tools available)
@@ -85,3 +103,29 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 
 Skills found but **not** added (read, and they overlap): haider-nawaz/liquid-glass-skill (MIT
 in plugin.json but no licence file), xenitV1/liquid-glass-skill (cross-platform, web-first).
+
+## 7. States (every one needs a design before its milestone)
+
+| State | Milestone | What the user can do |
+| --- | --- | --- |
+| Closed (black notch / island pill) | M1 | Hover, drop a file, right-click for Settings / Licence / Quit |
+| First run (welcome card, "drop a file here") | M1 | Drop a first file, open Settings |
+| Drop strip during a drag | M2 | Drop to shelve |
+| Empty shelf | M2 | Read the goblin's one-line hint |
+| Shelf with files / a missing file | M2 | Drag out, Quick Look, reveal, remove, relink |
+| Permission needed / denied | M1–M4 | See why, open System Settings, carry on without it |
+| Module loading / error / offline | M3–M4 | Retry, or ignore it |
+| Trial notice (24h, 2h) | M5 | Buy, dismiss |
+| Locked (trial over or key revoked) | M5 | Get files back, read or export clipboard, buy, enter or paste a key |
+| Key invalid / seats full / offline at activation | M5 | Fix the key, move the licence, try again later |
+| Update available | M6 | Install now or later |
+
+## 8. Distinctiveness (Q7: "close to Droppy" without copying)
+
+Avra wants the feel close to Droppy's. That is allowed. Copying its look is not, and it
+would invite a trade-dress claim. Before each UI milestone ends and again before launch:
+- [ ] Nothing was traced from Droppy screenshots. Layouts are designed from our specs.
+- [ ] Our own shelf shape and proportions, accent, icon, sounds, empty states and words.
+- [ ] A side-by-side check against Droppy's current site: no screen could be mistaken for
+      theirs.
+- A lawyer's review is **later** (it costs money).

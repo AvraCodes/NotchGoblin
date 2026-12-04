@@ -56,7 +56,7 @@ NotchGoblin/
 │   ├── STATUS.md                         ← living progress board (update every PR)
 │   └── OPEN_QUESTIONS.md                 ← questions for Avra with context and answers
 └── .claude/
-    ├── agents/                ← 17 sub-agent definitions (§5)
+    ├── agents/                ← 18 sub-agent definitions (§5)
     └── skills/                ← project skills (ship-pr, zoom-out-review, plan-review,
                                   add-module, liquid-glass, swiftui-liquid-glass, impeccable,
                                   review-handoff)
@@ -156,6 +156,7 @@ sections to read, and "do not touch anything else".
 | `qa-engineer` | Test plans, unit/UI tests, manual test scripts, finding bugs | Tests only |
 | `security-reviewer` | Licensing threat model, crack resistance, secrets, privacy | No (review) |
 | `cto-reviewer` | Zoom-out: architecture, scope, debt, cost, risk | No (review) |
+| `tech-lead` | Delivery: PR-sized tasks, order, owners, milestones/issues, testable criteria | No (review) |
 | `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth ₹399 / $4.99? | No (review) |
 | `design-critic` | Does every screen meet DESIGN.md and Apple HIG? Glass used right? | No (review) |
 | `product-designer` | Flows, every state, screen specs before the ui-engineer builds | Specs only |
@@ -165,9 +166,11 @@ sections to read, and "do not touch anything else".
 | `market-researcher` | Competitors, prices, reviews, what users want | Research notes |
 | `tech-researcher` | Apple API questions, every VERIFY, throwaway spikes | Spikes only |
 
-Team map (what Avra asked for → agent): CTO → `cto-reviewer`; backend dev →
+Team map (what Avra asked for → agent): CTO → `cto-reviewer`; team lead → `tech-lead`
+(and the main session, which owns git and briefs); backend dev →
 `backend-engineer`; frontend dev → `ui-engineer` (app) and `web-engineer` (website);
-designers → `product-designer`, `brand-designer`, `design-critic`; animator →
+designers → `product-designer` (**the heart of the front end: every screen starts with
+its spec**), `brand-designer`, `design-critic`; animator →
 `motion-designer`; researchers → `market-researcher`, `tech-researcher`; marketing lead →
 `marketing-lead`; sales lead → `sales-lead`. Growth agents never post, publish, email or
 spend: they draft, and Avra acts (§6).

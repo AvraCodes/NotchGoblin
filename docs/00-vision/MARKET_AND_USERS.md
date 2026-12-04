@@ -77,14 +77,23 @@ All of Droppy's features stay on the roadmap (**requested by Avra**).
 History: 399 in the first brief, then 299, then Avra chose option A from Q1 with **₹399 in
 India and US$4.99 everywhere else**, one time, lifetime (ADR-0007).
 
-- **Fees:** a merchant of record charges about 5% + US$0.50 per sale (Paddle and Lemon
-  Squeezy list prices, **verify**). That is roughly 15–16% of a $4.99 or ₹399 (about $4.50)
-  sale, before sales tax and income tax. Acceptable, but it rules out discounts much below
-  this price.
-- **Checkout must** show ₹ in India with UPI and Indian cards, and US$ elsewhere (EUR/GBP
-  localisation is fine). This is a hard requirement for Q15.
-- **Positioning:** about half of Droppy's price. Present it as "a fair price for a polished
-  tool", never as "cheapest".
+- **Tax (Q18):** if 18% GST is added on top, a ₹399 price becomes ₹470.82 at checkout.
+  That is the "GST surprise" the Indian buyer fears (§3). Recommendation: tax-inclusive
+  prices everywhere. Then ₹399 nets about ₹338 before fees.
+- **Fees** (sales-lead, read 2026-12-05):
+  - Paddle and Lemon Squeezy: about 5% + $0.50.
+  - Dodo: 4% + $0.40 internationally; 4% + about $0.15 for INR/UPI.
+  - Net is roughly **$3.0–3.5 per sale** after tax and fees.
+  - The fixed fee makes **launch discounts uneconomic**, so there are none.
+- **Merchant of record (Q15):** it must offer ₹ prices with UPI, payout to an Indian bank,
+  and global tax handling. Recommendation: apply to **Dodo Payments and Paddle** at the same
+  time (both free). Pick Dodo unless Paddle confirms its standard rate for under-$10
+  products with UPI. Lemon Squeezy (no UPI, awkward India payouts), Polar (no ₹/UPI found)
+  and Razorpay (not a merchant of record) are rejected. Gumroad (10% + $0.50) is the
+  fallback. Sources and the full table: sales-lead review in
+  `docs/05-reviews/plan-review-2026-12-05.md`.
+- **Positioning:** "Built only for macOS Tahoe, with Apple's own glass. Fewer things, each
+  one done right. US$4.99 once." Never lead with "cheapest" or "half of Droppy".
 
 ## 6. Success measures (from PRD §8)
 
