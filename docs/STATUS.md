@@ -18,7 +18,9 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
--
+- Plan review round 1 done (12 reviewers, all CHANGES NEEDED); folding fixes into the docs.
+- GitHub bots and labels like Project_Adrian (ADR-0008), delegated sprint reviews
+  (`review-handoff` skill).
 
 ## Next
 1. Q1, Q3, Q4 and Q7 answered (2026-12-05). Q2 is needed before M6. Q5, Q8, Q14 and Q15 are needed before M5.

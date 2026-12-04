@@ -58,7 +58,8 @@ NotchGoblin/
 └── .claude/
     ├── agents/                ← 17 sub-agent definitions (§5)
     └── skills/                ← project skills (ship-pr, zoom-out-review, plan-review,
-                                  add-module, liquid-glass, swiftui-liquid-glass, impeccable)
+                                  add-module, liquid-glass, swiftui-liquid-glass, impeccable,
+                                  review-handoff)
 ```
 
 ---
@@ -183,6 +184,11 @@ Rules:
   Use Sonnet only for purely mechanical sub-agent work, never for licensing or security.
   Keep chat updates short; detail goes in PR bodies and STATUS.md. **Not approved:**
   shrinking the zoom-out review format. Ask before adopting any new saving.
+- **Credits (Avra, 2026-12-05): don't spin up agents that aren't needed.** Do small and
+  medium work directly. Use an agent only when its specialist view or parallel work really
+  improves quality (risky plans, licensing, security, windowing). In review round 2+, send
+  only the changed parts to the reviewers who asked for changes. Quality is never traded
+  away to save credits.
 
 ---
 
@@ -225,17 +231,24 @@ decision.
 - **Merging:** Avra merges. While he is away and has said "keep going", Claude may merge a
   PR once CI is green, every review thread is resolved and Claude has reviewed the diff
   itself. Never enable auto-merge or bypass rules.
-- **Reviews on every PR:** your own diff review, the review agents for risky PRs, and
-  CodeRabbit when available (trigger it with `@coderabbitai review`; it has a free-tier
-  limit). Fix real findings with new commits and reply on each thread.
-- **Do not create or edit anything under `.github/workflows/` without asking first.**
+- **Reviews on every PR:** your own diff review, the review agents for risky PRs, and the
+  GitHub bots (ADR-0008, WORKFLOW §5): CI (`ci-ok`), area/size labels, two free AI reviewers
+  on GitHub Models, CodeRabbit (`@coderabbitai review`; free-tier limit), GitHub Copilot
+  review, and Dependabot.
+  All advisory. Fix real findings with new commits and reply on each thread.
+- **Sprint code reviews are delegated to Avra** (WORKFLOW §5a): at each sprint end, run the
+  `review-handoff` skill to write a self-contained prompt he sends to another agent. When he
+  pastes the findings back, verify each one, fix the real ones and log the outcome.
+- **Do not create or edit anything under `.github/workflows/` without asking first.** The
+  CI and bots in ADR-0008 were approved by Avra (2026-12-05); new workflows still need his OK.
 
 ---
 
 ## 8. Zoom-out reviews
 
-At the end of every milestone, and after about every 5 merged PRs, stop building and run the
-`zoom-out-review` skill: the CTO, user, design, QA and security views, written to
+Avra wants regular checks that the project is going in the right direction. At the end of
+every milestone, and after about every 5 merged PRs, stop building and run the
+`zoom-out-review` skill (and write the `review-handoff` prompt for the code review): the CTO, user, design, QA and security views, written to
 `docs/05-reviews/review-<milestone>-<YYYY-MM-DD>.md`. Tell Avra the top 3 risks in chat.
 Change the plan only with his OK.
 

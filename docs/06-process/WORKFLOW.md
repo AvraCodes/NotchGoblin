@@ -23,11 +23,12 @@ or DMGs.
 4. **Self-verify:** `make lint`, `make test`, run the app, take screenshots for UI.
 5. **Specialist review before the PR:** `security-reviewer` for licensing or secrets,
    `design-critic` for UI, `qa-engineer` for risky logic.
-6. **PR** (`ship-pr` skill): template filled in, then reviews (your own diff review, CI,
-   CodeRabbit if available).
+6. **PR** (`ship-pr` skill): template filled in, then reviews (your own diff review, the
+   bots in §5, CodeRabbit if available).
 7. **Fix findings** with new commits and reply on every thread.
 8. **Merge** (Avra, or Claude under CLAUDE.md §7 rules).
-9. **Zoom-out review** at the end of each milestone and every ~5 merged PRs.
+9. **Zoom-out review** at the end of each milestone and every ~5 merged PRs, plus the
+   `review-handoff` prompt for Avra's external code review (§5a).
 
 ## 4. Pull requests
 - `gh pr create --base <main or the PR below> --assignee AvraCodes` with
@@ -38,10 +39,35 @@ or DMGs.
 - If `gh pr edit --base` fails (Projects-classic GraphQL error), use
   `gh api -X PATCH repos/AvraCodes/NotchGoblin/pulls/N -f base=main`.
 
-## 5. GitHub automation
-No workflows exist yet. **Ask Avra before adding any** (CI build/test on macOS runners uses
-paid minutes on private repos, so check the free allowance first). Planned required checks
-once approved: build, test, lint, conventions (commit format + STATUS.md touched).
+## 5. GitHub automation (ADR-0008, set up like Project_Adrian at Avra's request)
+
+All bots are **advisory**: they comment and label, they never merge or block. Avra merges.
+
+| Bot | File | What it does | Cost |
+| --- | --- | --- | --- |
+| Labels | `.github/workflows/labels.yml` + `.github/labeler.yml` | `area/…` labels from the files a PR touches, one `size/…` label from changed lines | Seconds of free Linux minutes |
+| CI | `.github/workflows/ci.yml` (ported from Adrian) | `changes` finds touched pillars; `app` = `make lint` + `make test` on macOS (only when App/project files change); `server` = typecheck + vitest; `website` = build; `conventions` = conventional commits, STATUS.md touched (or `skip-status`), no secret/signing files, no imitated glass (`.github/scripts/check-conventions.sh`); `ci-ok` = the one check to require | Linux jobs: seconds. macOS job: 10x minutes, so it runs only when app files change |
+| GitHub Copilot review | requested on each PR (`gh pr edit N --add-reviewer @copilot`) | A second AI code review | Needs a Copilot plan with code review; skipped quietly if not available |
+| AI review | `.github/workflows/ai-review.yml` + `.github/scripts/ai_review.py` | Two reviewers (the `cto-reviewer` and `qa-engineer` personas) on GitHub Models, one comment each | Free (GitHub Models free tier) |
+| CodeRabbit | `.coderabbit.yaml` (the app must be installed on the repo) | Summary + review on PRs into main; re-review with `@coderabbitai review` | Free tier; full reviews on private repos may need a paid plan: ask Avra before paying |
+| Dependabot | `.github/dependabot.yml` | Monthly grouped update PRs (Actions now; Swift/npm when those folders exist) | Free |
+
+Labels: `area/*` (one per pillar), `size/XS…XL` (L and XL mean "consider splitting"),
+`skip-status` (a tiny fix that may skip the STATUS.md rule), plus GitHub's defaults.
+
+**Branch rule to add once CI has run green once (Avra, in repo settings):** require `ci-ok`
+on main. GitHub's dependency-review action is not used: it needs Advanced Security (paid)
+on a private repo. Watch the free Actions minutes (Settings › Billing); if the macOS job
+eats too many, run it only on PRs into main.
+
+## 5a. Code review after each sprint (delegated by Avra)
+
+After each sprint (a milestone, or about 5 merged PRs), Claude **does not** spend credits
+running a big code review itself. It runs the `review-handoff` skill, which writes a
+self-contained prompt to `docs/05-reviews/handoffs/<sprint>-<YYYY-MM-DD>.md` and posts it
+to Avra. Avra sends it to another agent. That agent reports its findings in a fixed format.
+Avra pastes the findings back, and Claude verifies each one, fixes the real ones with new
+commits and logs the result in the same file. Zoom-out reviews (CLAUDE.md §8) still run here.
 
 ## 6. Asking Avra
 CLAUDE.md §6. Log every question in `docs/OPEN_QUESTIONS.md`.
