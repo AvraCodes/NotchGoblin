@@ -6,8 +6,8 @@ _Last updated: 2026-12-05_
 
 | Milestone | State |
 | --- | --- |
-| Setup (docs, agents, skills, workflow) | Done (initial scaffold) |
-| Plan review (all reviewer agents) | **In progress**: **Done**: 3 rounds, all findings folded into plan v0.2; waiting for Avra's OK |
+| Setup (docs, agents, skills, workflow) | Done: PR #1 (plan) and PR #2 (CI, bots) |
+| Plan review (all reviewer agents) | **Done**: 3 rounds, approved; record in `docs/05-reviews/plan-review-2026-12-05.md` |
 | M0 Foundations + spikes | Ready: 13 issues (#3–#15) in GitHub milestone M0 |
 | M1–M7 | Not started |
 
@@ -18,15 +18,19 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
--
+- Merging PR #1, then PR #2 (CI and bots) once its CI is green against main.
 
 ## Next
-1. Q1, Q3, Q4 and Q7 answered (2026-12-05). Q2 is needed before M6. Q5, Q8, Q14 and Q15 are needed before M5.
-2. Run `plan-review`; fold in the fixes; Avra approves.
-3. M0: project.yml, Makefile, spikes S1–S4.
+1. M0, in issue order: #3 skeleton → #4 project → #5 lint / #6 seams → #7 NotchGeometry →
+   #9 S1 → #10 S2 (critical: can stop the project), with #11 S3 / #12 S4 in parallel, then
+   #13 S5, #14 S6, #15 S7.
+2. Answers needed from Avra: Q27 (test hardware) before the spikes; Q19/Q20 after S3/S4;
+   Q5, Q14, Q15, Q18 before M5; Q2 before M6; Q17, Q26, Q29, Q30 before the growth track.
 
 ## Blockers
-- None yet (Q2 blocks M6 only).
+- CodeRabbit is not enabled on this repo, and Copilot review is out of quota. Avra can add
+  NotchGoblin to the CodeRabbit app's repository access (GitHub › Settings › Applications).
+  Until then, PRs get our own diff review plus review agents on risky PRs.
 
 ## Noticed, not fixed
 - The free AI reviewers (GitHub Models) post nothing: on 2026-12-05 the endpoint answers every
@@ -37,4 +41,4 @@ _Last updated: 2026-12-05_
 - At ₹399 / $4.99, merchant-of-record fees take about 15–16% of each sale (MARKET_AND_USERS §5).
 
 ## Last review
-- None yet.
+- Plan review 2026-12-05: 3 rounds, 12 + 4 + 1 reviewer passes; approved.

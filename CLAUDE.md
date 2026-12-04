@@ -228,9 +228,10 @@ decision.
 - Use conventional commits, small and focused: `feat(notch): open shelf on hover`.
 - Open PRs with `gh pr create --assignee AvraCodes` and post the link to Avra. Stack PRs
   (base = the PR below) instead of waiting. Never force-push a branch that has a PR.
-- **Merging:** Avra merges. While he is away and has said "keep going", Claude may merge a
-  PR once CI is green, every review thread is resolved and Claude has reviewed the diff
-  itself. Never enable auto-merge or bypass rules.
+- **Merging (Avra, 2026-12-05):** Claude merges a PR once CI is green, the review agents
+  have approved, every bot and agent comment has been evaluated (fixed, or answered with a
+  reason) and resolved, and Claude has reviewed the diff itself. Use a merge commit for
+  stacked PRs. Never enable auto-merge or bypass branch rules. Avra can always merge too.
 - **Reviews on every PR:** your own diff review, the review agents for risky PRs, and
   CodeRabbit when available (trigger it with `@coderabbitai review`; it has a free-tier
   limit). Fix real findings with new commits and reply on each thread.
