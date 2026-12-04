@@ -1,31 +1,51 @@
 # RESUME: start here in a new session
 
+_Last updated: 2026-12-05_
 
 ## Where we are
-- The scaffold is done: CLAUDE.md (rules), docs (PRD, MARKET_AND_USERS, ARCHITECTURE, PLAN,
-  LICENSING, DESIGN, 6 ADRs, OPEN_QUESTIONS, STATUS), 17 agents, 7 project skills, PR
-  template, .gitignore.
-- **Price: ₹399 in India, US$4.99 elsewhere, lifetime** (Avra, 2026-12-05; Q1 answered, ADR-0007).
-- The full team map (marketing, sales, CTO, backend, frontend, designers, animator,
-  researchers) is in CLAUDE.md §5. Taste (`design-taste-frontend`) is installed user-level
-  for the website; impeccable is vendored in `.claude/skills/`.
-- No code yet. No GitHub workflows (ask Avra first).
-- Repo: https://github.com/AvraCodes/NotchGoblin (private).
+- **Planning is done.** Plan v0.2 passed three review rounds:
+  - round 1: 12 agents;
+  - round 2: CTO, tech lead, security, design;
+  - round 3: one combined check.
+
+  The record is in `docs/05-reviews/plan-review-2026-12-05.md`. No app code yet.
+- **Decided by Avra:**
+  - Price: ₹399 India / US$4.99 elsewhere, lifetime (ADR-0007).
+  - 72h trial, 7-day refunds.
+  - Licence server: Cloudflare Workers + D1.
+  - macOS 26+ on Apple Silicon only (ADR-0003).
+  - Feel close to Droppy with all assets our own; brand questions are asked on the go (Q7).
+- **Team:** 18 agents (CLAUDE.md §5). The `product-designer` is the heart of the front end:
+  every UI milestone starts with its spec ("D first"). Skills: impeccable (vendored),
+  taste (user-level, website only), the Liquid Glass skills, `review-handoff`.
+- **GitHub:**
+  - Milestones: Setup, M0–M7, G.
+  - Labels: `area/*`, `size/*`, `type/*`, `agent/*`, `needs-avra`, `blocked`.
+  - Issue templates: task, spike, bug.
+  - M0 has 13 issues, #3–#15.
+  - CI ported from Project_Adrian: `ci-ok`, labels, conventions, AI review, Dependabot,
+    CodeRabbit config.
+- **PRs:** #1 (plan, docs) and #2 (CI and bots, stacked on #1).
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. Q1, Q3, Q4 and Q7 are answered (₹399/$4.99; Cloudflare; macOS 26+ on Apple Silicon;
-   Droppy-like feel, brand questions asked on the go). Ask the rest only when a milestone
-   needs them, in the CLAUDE.md §6 format, several at once.
-3. Run the `plan-review` skill on PRD + ARCHITECTURE + IMPLEMENTATION_PLAN + LICENSING. All
-   reviewers critique and approve; fold in the fixes; show Avra the final plan.
-4. Start M0 on branch `feat/m0-foundations`: project.yml, Makefile, lint config, spikes
-   S1–S4 on `spike/*` branches.
+2. Merge #1, retarget #2 to main, wait for `ci-ok`, then merge #2 (CLAUDE.md §7 merge rule).
+3. Start M0 with issue #3 (folder skeleton). Follow the M0 table in IMPLEMENTATION_PLAN:
+   one branch and one PR per issue, `Closes #n`, milestone and labels set.
+4. Before the spikes (#9–#15), ask Avra Q27: which Macs and displays he can test on.
+5. At the end of M0: zoom-out review, then the `review-handoff` prompt for Avra's external
+   code review, then a demo for Avra.
 
 ## Things to remember
-- The "not hackable" honesty note is in LICENSING.md §1. Avra has not seen the full design
-  yet; walk him through it before M5.
-- Droppy research summary: PRD §5 (all its features mapped into v1.0 → v3.0). Competitors,
-  prices and personas: `docs/00-vision/MARKET_AND_USERS.md` (Droppy is €9.13 lifetime, 2 Macs,
-  macOS 14+).
-- Design skills: DESIGN.md §6. The Liquid Glass skills are in `.claude/skills/`.
+- Save credits: use agents only where they add real quality. In review rounds 2+, send
+  only the changed parts to the reviewers who asked for changes (CLAUDE.md §5).
+- Sprint code reviews are delegated: write the prompt (`review-handoff`), Avra runs it
+  elsewhere, and we verify and fix what he pastes back.
+- The free AI reviewers (GitHub Models) currently post nothing: the endpoint returns a
+  plain "OK". See STATUS "Noticed, not fixed".
+- CodeRabbit isn't enabled for this repo yet, and Copilot review is out of quota (STATUS
+  Blockers).
+- The "not hackable" honesty note is in LICENSING.md §1. Walk Avra through LICENSING v0.2
+  before M5.
+- The highest-risk spike is S2 (#10): native glass in a non-key panel may look foggy. If it
+  fails, stop and ask Avra. We never imitate the glass.
