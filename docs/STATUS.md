@@ -7,7 +7,7 @@ _Last updated: 2026-12-05_
 | Milestone | State |
 | --- | --- |
 | Setup (docs, agents, skills, workflow) | Done (initial scaffold) |
-| Plan review (all reviewer agents) | **Next**: run the `plan-review` skill on PRD + ARCHITECTURE + PLAN + LICENSING |
+| Plan review (all reviewer agents) | **In progress**: round 1 done (12 reviewers, fixes folded into plan v0.2); round 2 running |
 | M0 Foundations + spikes | Not started |
 | M1–M7 | Not started |
 

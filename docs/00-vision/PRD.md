@@ -45,8 +45,9 @@ Droppy's assets or text. Ideas to put to him as they come up:
   version (**Q6**: all future updates, or updates through v2?).
 - One key covers **N Macs** (**Q5**; Droppy allows 2).
 - After 72 hours without a key, the app stops working: the shelf and all modules are
-  locked. You can still open the window to enter a key or buy one, and get your shelved
-  files back.
+  locked. You can still open the window to enter a key or buy one, get your shelved files
+  back, and read or export your clipboard history. The system HUDs come back. Quiet
+  notices come 24h and 2h before the end (LICENSING.md §2).
 - Refunds: **7 days** (Q8, Avra 2026-12-05). The policy wording is Avra's.
 - **"Not hackable":** see `docs/03-licensing/LICENSING.md`. No app that runs offline on a
   user's own machine can be made impossible to crack. Our goal is to make cracking costly,
@@ -129,15 +130,20 @@ Store build. No Intel support: Apple Silicon only (Q4 answered).
 - **Minimum macOS: 26 Tahoe** (Q4 answered), because native Liquid Glass only exists there. On
   older systems we would have to recreate the glass, which Avra ruled out.
 - **Performance:** idle CPU under 0.5% and memory under ~80 MB with the shelf closed.
-  The shelf opens in under 120 ms.
+  The shelf's first frame appears within 120 ms of the pointer reaching the notch.
 - **Privacy:** clipboard and files never leave the Mac. The licence server sees only the
-  key, a random install ID and the app version. No analytics in v1 (**Q12**).
-- **Accessibility:** VoiceOver labels, keyboard-only use of the shelf, and respect for
-  Reduce Transparency, Reduce Motion and Increase Contrast.
+  key, a **salted device hash** (never the raw hardware ID) and the app version.
+  Onboarding says so plainly. No analytics in v1 (**Q12**).
+- **Accessibility:** VoiceOver labels, keyboard-only use of the shelf (needs a way in
+  without hover: **Q23**), and respect for Reduce Transparency, Reduce Motion and Increase
+  Contrast.
 
 ## 8. Success for v1
 
 - 100 paid licences in the first 60 days (**Q13**: Avra's target?).
-- Trial-to-paid conversion of 8% or more.
+- Trial-to-paid conversion of 8% or more, measured without analytics on the licence
+  server as `/activate` count ÷ `/trial/start` count. Downloads come from the host's free
+  page statistics. At 8%, 100 sales need about 1,250 trials, which is why the growth
+  track (plan G) starts early.
 - Fewer than 1 crash per 1,000 sessions.
 - Refund rate under 5%.
