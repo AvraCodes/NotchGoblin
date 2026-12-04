@@ -18,8 +18,7 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
-- Adopting Avra's Project_Adrian rules (`docs/06-process/HANDOVER_FROM_ADRIAN.md`) into
-  CLAUDE.md and DESIGN.md §6a.
+- Nothing. Planning and setup are merged; M0 starts with issue #3.
 
 ## Next
 1. M0, in issue order: #3 skeleton → #4 project → #5 lint / #6 seams → #7 NotchGeometry →
