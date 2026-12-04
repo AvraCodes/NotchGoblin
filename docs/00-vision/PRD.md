@@ -132,7 +132,8 @@ Store build. No Intel support: Apple Silicon only (Q4 answered).
 - **Performance:** idle CPU under 0.5% and memory under ~80 MB with the shelf closed.
   The shelf's first frame appears within 120 ms of the pointer reaching the notch.
 - **Privacy:** clipboard and files never leave the Mac. The licence server sees only the
-  key, a **salted device hash** (never the raw hardware ID) and the app version.
+  key, a **salted device hash** (never the raw hardware ID), the app version and the IP
+  address of the request (not stored).
   Onboarding says so plainly. No analytics in v1 (**Q12**).
 - **Accessibility:** VoiceOver labels, keyboard-only use of the shelf (needs a way in
   without hover: **Q23**), and respect for Reduce Transparency, Reduce Motion and Increase

@@ -14,7 +14,7 @@ description: Use when a NotchGoblin task group is finished: verifies, gets speci
 4. **Docs:** update `docs/STATUS.md`, any changed docs, and ADRs for decisions.
 5. **Commits** follow WORKFLOW.md §2. Squash noise commits before the first push.
 6. Push and open the PR:
-   `gh pr create --base <main or the PR below> --assignee AvraCodes --title "M<n>: …" --body-file <filled template>`
+   `gh pr create --base <main or the PR below> --assignee AvraCodes --title "type(pillar): …" --milestone "<milestone>"` (body says `Closes #<issue>` --body-file <filled template>`
 7. **Reviews:** watch `gh pr checks`. Comment `@coderabbitai review` if CodeRabbit is
    available. Fix real findings with new commits, reply to and resolve every thread.
 8. **Tell Avra:** the link plus three lines (what, how to test, what he must decide).

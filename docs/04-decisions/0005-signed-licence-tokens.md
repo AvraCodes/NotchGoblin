@@ -13,5 +13,5 @@ Team-ID-pinned self-check and scattered checks. Updates stay public (gating prot
 **Alternatives:** an offline-only key check (easily keygen'd or shared); the payment
 provider's licence API only (no offline tokens); heavy obfuscation (crashes, antivirus false
 alarms, little gain).
-**Consequences:** a tiny server to run ($0 on the Cloudflare free tier). Paying users can be
-offline for up to 90 days.
+**Consequences:** a tiny server to run ($0 on the Cloudflare free tier). Paying users get a banner after 60 days
+offline; whether an activated key ever locks offline is Q14 (recommended: never).

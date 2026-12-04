@@ -34,7 +34,10 @@ the rulebook that every UI task and the `design-critic` agent check against.
   While the shelf is closed, no glass view exists at all.
 - Use tint sparingly and only to mean something (for example, a recording indicator), never
   for decoration.
-- The camera area is solid black. **Closed = only the black notch shape, no glass.**
+- The camera area is solid black. **Closed = only the black notch shape, no glass.** On a
+  display without a notch, the closed island is a small black pill of the same shape
+  (spec in `notch-and-island.md`), and it shows hover with a subtle grow. No glass there
+  either.
   Opening, the glass shelf grows out from under the black cap, which is drawn on top inside
   the same container. Spike S2 confirms this on real hardware, along with how glass looks
   in a non-key panel. If it looks foggy when inactive, we stop and ask Avra. We never
@@ -49,7 +52,9 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 ## 3. Layout and type
 
 - The closed pill is the notch's width by its height. The open shelf is about 640 × 220 pt
-  by default and grows by module. Corner radius follows the notch's curve.
+  by default and grows by module. Corners are **concentric**
+  (`ConcentricRectangle` / `.containerConcentric`), and the black cap blends into the
+  shelf's top edge.
 - Use an 8 pt spacing scale (4 for tight spots). Type uses **semantic system text styles**
   (`.caption`, `.callout`, `.body`, `.headline`, `.title3`), never raw point sizes, with
   `.monospacedDigit()` for timers and stats. Hit targets are at least 28 × 28 pt.
@@ -78,8 +83,9 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 - [ ] Notch on a 14" and 16" MacBook Pro, plus island mode on an external display
 - [ ] Reduce Transparency, Increase Contrast, Reduce Motion, VoiceOver labels
 - [ ] Text contrast over glass: 4.5:1 for body text, checked on the **three test
-      wallpapers** (plain white, plain black, a busy photo). Text uses `.primary` /
-      `.secondary` hierarchical styles
+      wallpapers** (plain white, plain black, a busy photo), sampled from screenshots
+      with Accessibility Inspector's contrast checker. Text uses `.primary` / `.secondary`
+      hierarchical styles
 - [ ] Every state in §7 designed and screenshotted
 - [ ] The spec in `docs/07-design/specs/` was approved before the code was written
 - [ ] Screenshot matrix: light/dark × notch/island × Reduce Transparency / Increase
@@ -110,13 +116,17 @@ in plugin.json but no licence file), xenitV1/liquid-glass-skill (cross-platform,
 | --- | --- | --- |
 | Closed (black notch / island pill) | M1 | Hover, drop a file, right-click for Settings / Licence / Quit |
 | First run (welcome card, "drop a file here") | M1 | Drop a first file, open Settings |
+| Keyboard / VoiceOver open and focus | M1 | Open the shelf with the hotkey (Q23) or the menu bar icon, move with arrows, act with Return |
+| Settings | M1 | Choose modules, displays, hover delay, launch at login, licence |
 | Drop strip during a drag | M2 | Drop to shelve |
+| Dragging a file out | M2 | Drop it in any app; the shelf stays open until the drop ends |
 | Empty shelf | M2 | Read the goblin's one-line hint |
 | Shelf with files / a missing file | M2 | Drag out, Quick Look, reveal, remove, relink |
 | Permission needed / denied | M1–M4 | See why, open System Settings, carry on without it |
 | Module loading / error / offline | M3–M4 | Retry, or ignore it |
 | Trial notice (24h, 2h) | M5 | Buy, dismiss |
 | Locked (trial over or key revoked) | M5 | Get files back, read or export clipboard, buy, enter or paste a key |
+| Locked while the shelf is open | M5 | The open shelf morphs to the locked state; nothing in progress is lost |
 | Key invalid / seats full / offline at activation | M5 | Fix the key, move the licence, try again later |
 | Update available | M6 | Install now or later |
 

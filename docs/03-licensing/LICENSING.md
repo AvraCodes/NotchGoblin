@@ -39,7 +39,8 @@ highWater) -> TrialState`, tested row by row against this decision table:
 | Sources disagree | Use the **earliest** start time we trust: a valid server token, then the Keychain, then the mirror |
 | Keychain wiped, server knows the device | The server's first-seen time comes back |
 | Offline at first launch, server never reached | The local trial runs (Keychain + high-water mark). We retry quietly. **No hard lock** for never reaching the server |
-| Wall clock moved **back** | The trial **freezes** at the highest time we have seen. It doesn't end early. Time since boot plus the stored high-water mark keep counting |
+| Wall clock moved **back** | Not counted backwards, and not ended early. Time is `effectiveNow = max(wallNow, highWater + uptime elapsed since highWater was saved)`, so the trial keeps counting real time. `highWater` is saved to the Keychain and the mirror every few minutes |
+| Clock held in the past for 5 days | `effectiveNow` still advanced through uptime → the trial ends on time |
 | Wall clock moved **forward** | Counts as real time (this only hurts the person doing it) |
 | Reboot during the trial | Time since boot resets; the high-water mark and wall time carry on |
 
@@ -47,7 +48,7 @@ highWater) -> TrialState`, tested row by row against this decision table:
   leaves the Mac. The app recomputes the hash and compares it with every token it gets.
 - **Notices:** the user gets a quiet in-shelf notice at 24h and 2h before the end. At hour
   72 the shelf shows the locked state. Onboarding says plainly: "We check in once to start
-  your trial. We send a random device ID, never your files or clipboard."
+  your trial. We send an anonymous device ID, never your files or clipboard."
 - **Locked state:** shelved files can still be dragged out or revealed. Clipboard history
   can be read, exported or cleared. The system HUDs come back. The clipboard watcher stops.
   New drops are refused with a reason. Buy, Enter key and Paste key are always visible.
@@ -92,8 +93,9 @@ highWater) -> TrialState`, tested row by row against this decision table:
   `SecStaticCodeCheckValidity` with `kSecCSStrictValidate` against a requirement pinned to
   our Team ID (`anchor apple generic and certificate leaf[subject.OU] = "<TEAMID>"`). A
   re-signed, patched binary fails it, and the app falls back to the locked state; it never
-  crashes. The check is skipped in Debug and test builds, so dev builds don't lock
-  themselves out.
+  crashes. The requirement also pins `identifier "<bundle id>"`. It runs once more just
+  before any lock. It is skipped **only** by compile-time `#if DEBUG` (never by an
+  environment variable or plist flag), so dev builds don't lock themselves out.
 - **Several separate checks:** the licence state is checked in more than one place (the
   shelf opening, module loading, a timer), with no single `isLicensed` bool to flip. The
   places change between releases.
@@ -129,12 +131,17 @@ rules require.
 **The webhook:**
 1. Verify the provider's HMAC over the **raw** body, before parsing, with a constant-time
    compare, and check the timestamp tolerance.
-2. Insert into `webhook_events` first. A repeated event does nothing.
+2. Record the event in `webhook_events` **and** mint or revoke **in one D1 batch** (one
+   transaction). A repeated event does nothing. If minting fails, nothing is recorded, so
+   the provider's retry still works and no paying user is left without a key.
 3. `order paid` → mint a key. `refund`, `chargeback` and `dispute` → revoke it (any
    refund, not only within 7 days). Unknown events → 200, ignored.
 
+**`/refresh`** requires the current signed token. When it answers "revoked", the app
+deletes the stored token and shows the locked state.
+
 **Rate limits:** the Workers Rate Limiting binding, per IP and per key, on `/activate`,
-`/trial/start`, `/deactivate` and `/reset-seats` (VERIFY it is free; otherwise a counter in
+`/refresh`, `/trial/start`, `/deactivate` and `/reset-seats` (VERIFY it is free; otherwise a counter in
 D1). Free-tier limits to remember: 100k requests/day, 100k D1 writes/day, 10 ms CPU per
 request. Ed25519 signing fits.
 
@@ -152,10 +159,11 @@ and the server tests.
 
 | Attack | Defence | Residual risk |
 | --- | --- | --- |
-| Turn the clock back | High-water mark + time since boot; trial freezes; server-signed trial | Low |
+| Turn the clock back | `effectiveNow` from high-water mark + uptime; server-signed trial | Low |
 | Delete the app and its prefs, reinstall | Keychain item plus the server's first-seen record | Low |
 | New macOS user account | The server sees the same device hash | Low |
 | A macOS virtual machine (new hardware UUID) | None practical | Medium: accepted |
+| Block our domain, delete the Keychain item and mirror, repeat the local trial | Server first-seen record when online; we choose "no hard lock" for honest offline users | Medium: accepted |
 | Key generator | Ed25519 signatures; only the server has the signing key | None |
 | Forged webhook ("free key") | HMAC over the raw body, timestamp check, idempotent events | None |
 | Trial token used as a licence | `typ` + `kid` checked on every token | None |

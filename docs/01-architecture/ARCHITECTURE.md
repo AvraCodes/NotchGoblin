@@ -46,10 +46,13 @@ spike in M0/M1 before we build on it.
   transparent background. The SwiftUI root view draws its own glass.
 - **Closed state:** the closed state is just the black notch shape. A small notch-sized
   hover window carries an `NSTrackingArea`, which needs no permission and costs nothing at
-  idle. The shelf panel has a fixed size (the largest shelf), is fully transparent and has
+  idle. In island mode the hot zone is a thin strip at the top edge, so it never covers app
+  menus. The shelf panel has a fixed size (the largest shelf), is fully transparent and has
   `ignoresMouseEvents = true` while closed, so it never blocks the menu bar. No glass view
   exists while closed.
-- **Opening:** the panel starts taking clicks and the morph runs **only in SwiftUI**. The
+- **Opening:** the panel takes clicks **only inside the drawn shelf shape**; its
+  transparent margins pass clicks through to the menu bar and apps. The morph runs **only
+  in SwiftUI**. The
   window never resizes during an animation. A global mouse-moved monitor runs **only while
   the shelf is open**, to time the close-on-leave delay.
 - **Drag detection:** a global `leftMouseDragged` monitor (no Accessibility needed) plus a
@@ -95,7 +98,7 @@ closes.
 | Data | Where | Retention |
 | --- | --- | --- |
 | Shelved files | Security-scoped bookmarks in SwiftData | Until removed (**Q9**: copy files for safety?) |
-| Clipboard history | SwiftData, with content, previews, thumbnails and the search index encrypted using a key from the Keychain. Images are kept as encrypted files on disk; only thumbnails are held in memory | Last N items (setting), N = 200 by default |
+| Clipboard history | SwiftData, with content, previews and thumbnails encrypted using a key from the Keychain. Images are kept as encrypted files on disk; only thumbnails are held in memory. Search decrypts into memory (no stored index) | Last N items (setting), N = 200 by default |
 | Licence and trial | Keychain + a mirror file in Application Support | Until deactivated |
 | Settings | UserDefaults | |
 
@@ -117,13 +120,14 @@ feature run?". It is read from several places, and there is no single bool.
 8. Sign the Sparkle appcast entry with the EdDSA key from the Keychain (backed up offline,
    never in CI or git).
 
-The appcast is **public**. DMGs are hosted on Cloudflare R2 or Pages ($0). Gating updates
+The appcast is **public**. DMGs are hosted on Cloudflare R2 ($0 egress; Pages caps files at
+25 MiB). Gating updates
 behind a licence gives no protection, because the same DMG is a free download.
 
 It needs Avra's Apple Developer account (**Q2**). Credentials come from the Keychain profile
 and are never stored in the repo.
 
-## 9. Test seams (created in M0)
+## 9. Test seams (four in M0, the rest when first needed)
 
 Everything that touches time, the system or the network goes through a small protocol.
 The real version and a fake are wired together in one place at launch, so the tests never

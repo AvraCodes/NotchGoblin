@@ -16,52 +16,73 @@ prompt (CLAUDE.md §8).
   os_signpost for timings, `scripts/measure-idle.sh` (a 60 s `top -l` sample, closed state,
   then open and idle), and XCTest `measure {}` for search. Numbers go in the PR.
 
-Every spike runs on **macOS 26 and macOS 27** (the dev Mac runs 27.2). Each spike has
-screenshots from a notched MacBook and a non-notched display (Q27: which hardware?).
+**Where spikes run:**
+- **API spikes (S3–S5):** on macOS 27 (the dev Mac runs 27.2) and in a free macOS 26
+  virtual machine.
+- **Glass and notch spikes (S1, S2, S6):** a real notched Mac on 27, plus a non-notched
+  display or forced island mode. macOS 26 is checked again in the M7 beta.
+- Hardware available: Q27.
 
 ## M0: Foundations and spikes
 
 Goal: an empty app that builds and launches with no Dock icon, with the test seams in
 place, and the risky platform questions answered before anything is built on them.
 
-Tasks:
-1. `project.yml` (XcodeGen): the app target `NotchGoblin` with `LSUIElement = YES`, the
-   hardened runtime, a macOS 26 deployment target and the test target. Add the
-   `com.apple.security.automation.apple-events` entitlement. Sign Debug builds with a
-   stable free Personal Team certificate, so permission grants survive rebuilds.
-2. The Makefile with `setup`, `project`, `run`, `test`, `test-integration` and `lint`, plus
-   `.swiftlint.yml` and `.swift-format`. Add a SwiftLint custom rule that rejects
-   `Material`, `.blur(` and `NSVisualEffectView` in `App/`, so ADR-0003 is enforced. The CI
-   conventions check repeats this. `make test` must be fast, offline and prompt-free. Real
-   Keychain tests and XCUITest go in `make test-integration`, run by hand.
-3. The folder skeleton from CLAUDE.md §2 with header comments, and `.env.example`.
-4. **Test seams** (ARCHITECTURE §9): `Clock`, `SecureStore`, `LicenseTransport`,
-   `ScreenProvider`, `PointerEventSource`, `PasteboardSource` and `SessionState`. All of them
-   are wired in one place at launch.
-5. **Spikes**, run in this order: scope-changing ones first, so Avra can decide early.
-   Spikes go on throwaway `spike/*` branches and their findings go into ADRs.
+Tasks (each is a GitHub issue in milestone M0; at most 2 code-writing agents at once):
 
-   | Spike | Question | Pass / fail rule |
-   | --- | --- | --- |
-   | S3 Now Playing | What works on 26/27 release builds? Compare MediaRemote through the perl adapter (private, needs an ADR) with AppleScript/ScriptingBridge for Music and Spotify | Pass if the public route works for Music and Spotify. Browser support goes to Avra (Q19) |
-   | S4 HUDs | Can we show our HUD for volume, brightness and keyboard backlight? Volume can be observed through CoreAudio; the key tap needs Accessibility; brightness and backlight need private frameworks | Volume with public APIs = pass. The rest goes to Avra (Q20) |
-   | S5 Clipboard | Does polling `changeCount` trigger the macOS 15.4+ pasteboard privacy alert (`accessBehavior`)? What does a 0.5 s poll cost? | Pass if there is no prompt per read, or one clear one-time permission. Cost must be under 0.1% CPU |
-   | S1 Window, hover, drag | Panel level above the menu bar. `NSTrackingArea` hover while closed. Drag detection with a global `leftMouseDragged` monitor plus the drag pasteboard's `changeCount`, tested with Finder, Safari, Photos and Mail. No accidental opens | Pass if all three work with no Accessibility permission |
-   | S2 Glass in the panel | Native glass in a non-activating, non-key `NSPanel`: SwiftUI `glassEffect` in `NSHostingView` compared with `NSGlassEffectView`. Does it look "inactive" or foggy when the app isn't frontmost? Test the black cap with glass growing from under it, and a morph inside a fixed-size panel | **Pass:** the glass looks the same active and inactive. **Fail:** we stop and take the options to Avra. We do not imitate the glass (ADR-0003) |
-   | S6 Displays and Spaces | External display above the MacBook, clamshell, auto-hidden menu bar, hot-plugging, full-screen apps, Stage Manager, Mission Control, `sharingType` during screen recording | Write down the behaviour. "Show over full-screen apps?" is Q25 |
-   | S7 Performance baseline | A closed transparent panel plus SwiftData, measured in Instruments | Idle CPU under 0.5% and under 80 MB |
+| # | Issue title | Owner | Files | Depends on | Check | Size |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | chore(repo): pillar folder skeleton with a README per pillar | macos-engineer | App/{Notch,Shelf,Modules,Licensing,Settings,DesignSystem,Core}, AppTests/, LicenseServer/, Website/, fixtures/, scripts/, .env.example | none | Tree matches CLAUDE.md §2 | S |
+| 2 | build(repo): XcodeGen project.yml, LSUIElement, hardened runtime, Personal Team Debug signing, Apple Events entitlement | macos-engineer | project.yml, App/Core/NotchGoblinApp.swift | 1 | `make project && make run`, no Dock icon | S |
+| 3 | build(repo): Makefile, SwiftLint (no imitated glass rule), swift-format | macos-engineer | Makefile, .swiftlint.yml, .swift-format | 2 | `make lint` green; a seeded `.blur(` fails | S |
+| 4 | feat(core): test seams Clock, SecureStore, ScreenProvider, SessionState + one wiring point | macos-engineer | App/Core/Seams/, AppTests/Core/ | 2 | Fakes injected; `make test` offline in under 30 s | M |
+| 5 | feat(notch): NotchGeometry pure function + tests | macos-engineer | App/Notch/, AppTests/Notch/ | 4 | 14", 16", external and no-notch cases pass | S |
+| 6 | test(repo): shared signed-token fixtures folder | licensing-engineer | fixtures/tokens/ | 1 | README + one sample fixture | XS |
+| S1 | spike(notch): panel level, hover, drag detection, click pass-through | macos-engineer | spike/s1 → ADR | 2 | Table rule below | M |
+| S2 | spike(design): native glass in a non-key panel | ui-engineer | spike/s2 → ADR | S1 | Table rule below | M |
+| S3 | spike(media): Now Playing routes | tech-researcher | spike/s3 → ADR | 2 | Table rule below; feeds Q19 | S |
+| S4 | spike(hud): volume, brightness, backlight HUD | tech-researcher | spike/s4 → ADR | 2 | Table rule below; feeds Q20 | S |
+| S5 | spike(clipboard): changeCount poll and privacy alert | macos-engineer | spike/s5 → ADR | 4 | Table rule below | S |
+| S6 | spike(notch): displays and Spaces | macos-engineer | spike/s6 → ADR | S1 | Table rule below; feeds Q25 | S |
+| S7 | perf(core): idle baseline + scripts/measure-idle.sh | qa-engineer | scripts/, spike/s7 → ADR | S1 | Under 0.5% CPU and 80 MB | S |
+
+**Order:** 1 → 2 → 3/4 → 5. Then S1 → S2 is the critical chain, because S2 can stop the
+project under ADR-0003. S3 and S4 run in parallel with it (tech-researcher). S5, S6 and S7
+follow.
+
+**Spike pass/fail rules:**
+
+| Spike | Question | Pass / fail rule |
+| --- | --- | --- |
+| S3 Now Playing | What works on 26/27 release builds? Compare MediaRemote through the perl adapter (private, needs an ADR) with AppleScript/ScriptingBridge for Music and Spotify | Pass if the public route works for Music and Spotify. Browser support goes to Avra (Q19) |
+| S4 HUDs | Can we show our HUD for volume, brightness and keyboard backlight? Volume can be observed through CoreAudio; the key tap needs Accessibility; brightness and backlight need private frameworks | Volume with public APIs = pass. The rest goes to Avra (Q20) |
+| S5 Clipboard | Does polling `changeCount` trigger the macOS 15.4+ pasteboard privacy alert (`accessBehavior`)? What does a 0.5 s poll cost? | Pass if there is no prompt per read, or one clear one-time permission. Cost must be under 0.1% CPU |
+| S1 Window, hover, drag | Panel level above the menu bar. `NSTrackingArea` hover while closed. Drag detection with a global `leftMouseDragged` monitor plus the drag pasteboard's `changeCount`, tested with Finder, Safari, Photos and Mail. No accidental opens. **When open, only the drawn shelf takes clicks** (the transparent margins pass clicks through: `ignoresMouseEvents` switched by the open-state monitor). The island hot zone is a thin strip at the top edge, so it never covers app menus | Pass if all of this works with no Accessibility permission |
+| S2 Glass in the panel | Native glass in a non-activating, non-key `NSPanel`: SwiftUI `glassEffect` in `NSHostingView` compared with `NSGlassEffectView`. Does it look "inactive" or foggy when the app isn't frontmost? Test the black cap with glass growing from under it, and a morph inside a fixed-size panel | **Pass:** the glass looks the same active and inactive. **Fail:** we stop and take the options to Avra. We do not imitate the glass (ADR-0003) |
+| S6 Displays and Spaces | External display above the MacBook, clamshell, auto-hidden menu bar, hot-plugging, full-screen apps, Stage Manager, Mission Control, `sharingType` during screen recording | Write down the behaviour. "Show over full-screen apps?" is Q25 |
+| S7 Performance baseline | A closed transparent panel plus SwiftData, measured in Instruments | Idle CPU under 0.5% and under 80 MB |
 
 Acceptance criteria:
 - `make setup && make project && make run` launches the app with no Dock icon.
-- `make test` and `make lint` are green, and CI's `ci-ok` passes.
+- `make test` and `make lint` are green (output pasted in each PR), and CI's `ci-ok` passes
+  (needs PR #2 merged by Avra).
 - Every spike has an ADR with its outcome, and S1, S2 and S6 have screenshots.
 - `NotchGeometry` is a pure function with test examples for the 14" and 16" notched
   screens, an external display and a screen with no notch.
+- **Demo for Avra:** a 30-second recording of the app launching with no Dock icon, plus the
+  S1/S2 screenshots on a notched and a non-notched display.
 
 ## M1: Notch shelf, front door and design system (F1, F2, F9 skeleton, F10 local slice)
 
-- **D:** specs for `notch-and-island.md`, `first-run.md`, `permissions.md` (the
-  permission matrix) and `design-tokens.md`.
+- **D:** specs, all approved before any M1 code:
+  - `design-tokens.md`
+  - `notch-and-island.md`, including the closed island look and the keyboard / VoiceOver
+    way in
+  - `first-run.md`
+  - `settings.md`
+  - `permissions.md` (the permission matrix)
+
+  The accent is `Color.accentColor` until Avra picks one (Q7).
 - `NotchGeometry`, `NotchPanel`, `NotchController` and `NotchHoverDetector`. The panel has a
   fixed size and is fully transparent. It ignores mouse events while closed. The open/close
   morph happens only in SwiftUI.
@@ -73,7 +94,9 @@ Acceptance criteria:
   Spotlight opens Settings. Right-click the pill for Settings, Licence and Quit. The
   onboarding skeleton and the permission-explainer pattern live here.
 - **Thin licence slice.** `LicenseGate` and `TrialClock` work against local Keychain data
-  only, and the gate is already checked where the shelf opens. M5 adds the server.
+  only, and the gate is already checked where the shelf opens. M5 adds the server. A
+  Debug-only `-licenseState trial|locked|licensed` launch flag keeps dev builds usable
+  after 72 hours and makes every state easy to screenshot.
 - Island mode and the multi-display settings. Debug launch flags `-forceIsland` and
   `-forceOpen`, and `make screenshots`.
 
@@ -113,8 +136,9 @@ Acceptance criteria:
     `TransientType`, `AutoGeneratedType`, `com.agilebits.onepassword`);
   - anything copied while a password manager is frontmost (1Password, Bitwarden,
     Passwords, Keychain Access).
-- Content, previews, thumbnails and the search index are all encrypted. Images are stored
-  as files on disk, and only thumbnails are held in memory.
+- Content, previews and thumbnails are encrypted at rest. Images are stored as encrypted
+  files on disk, and only thumbnails are held in memory. Search decrypts the ≤200 items
+  into memory and searches there. There is no stored search index.
 - Search, pins and paste-back.
 
 Acceptance criteria:
@@ -163,8 +187,8 @@ Acceptance criteria:
 
 ## M6: Release pipeline (F11)
 
-- Signing, notarisation, DMG, Sparkle 2 with a **public** EdDSA-signed appcast and DMGs on
-  Cloudflare R2 or Pages ($0). The Sparkle EdDSA private key lives in the Keychain with an
+- Signing, notarisation, DMG, Sparkle 2 with a **public** EdDSA-signed appcast. DMGs live
+  on Cloudflare R2 ($0 egress; Pages caps files at 25 MiB). The Sparkle EdDSA private key lives in the Keychain with an
   offline backup, never in CI or git.
 - A changelog page that the Sparkle release notes also use.
 - The website download page and buy button (`web-engineer`). Its hosting is Q16.
@@ -192,7 +216,7 @@ Acceptance criteria:
 ## G: Growth track (alongside M1–M7, if Avra agrees: Q26)
 
 - **G1 (at M1):** a one-page waitlist on Cloudflare Pages + a Worker, $0. Needs the name
-  settled (Q17).
+  settled (Q17) and a privacy line for the collected emails (legal text: Q30).
 - **G2 (from M1):** build in public with 10–20 s screen recordings of the glass morph.
   Avra posts them himself.
 - **G3 (at M4):** recruit the M7 beta from the waitlist.

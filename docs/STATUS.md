@@ -7,7 +7,7 @@ _Last updated: 2026-12-05_
 | Milestone | State |
 | --- | --- |
 | Setup (docs, agents, skills, workflow) | Done (initial scaffold) |
-| Plan review (all reviewer agents) | **In progress**: round 1 done (12 reviewers, fixes folded into plan v0.2); round 2 running |
+| Plan review (all reviewer agents) | **In progress**: rounds 1 (12 reviewers) and 2 (CTO, tech lead, security, design) folded into plan v0.2; round 3 check |
 | M0 Foundations + spikes | Not started |
 | M1–M7 | Not started |
 
@@ -29,6 +29,10 @@ _Last updated: 2026-12-05_
 - None yet (Q2 blocks M6 only).
 
 ## Noticed, not fixed
+- The free AI reviewers (GitHub Models) post nothing: on 2026-12-05 the endpoint answers every
+  request with a plain `OK` instead of JSON. Project_Adrian's reviewer fails the same way.
+  CodeRabbit and CI are unaffected. Fix: find the current GitHub Models endpoint and update
+  `ai_review.py` (in both repos).
 - Market risk: Droppy supports macOS 14+, we need 26+ for native glass (MARKET_AND_USERS §2).
 - At ₹399 / $4.99, merchant-of-record fees take about 15–16% of each sale (MARKET_AND_USERS §5).
 
