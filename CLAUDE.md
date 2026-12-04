@@ -206,7 +206,7 @@ Rules:
 ## 6. Asking protocol
 
 **Ask before** spending money or creating accounts (Apple Developer, payment provider,
-hosting, domain), adding GitHub Actions or workflows, publishing or deploying anything,
+hosting, domain), workflows that cost money or deploy (§7), publishing or deploying anything,
 changing the stack or adding a major dependency, any legal text (EULA, privacy policy,
 refunds), pricing, changing scope or the plan's order, deleting things not created this
 session, or anything hard to undo. Before any substantial decision, ask.
@@ -253,8 +253,13 @@ decision.
 - **Sprint code reviews are delegated to Avra** (WORKFLOW §5a): at each sprint end, run the
   `review-handoff` skill to write a self-contained prompt he sends to another agent. When he
   pastes the findings back, verify each one, fix the real ones and log the outcome.
-- **Do not create or edit anything under `.github/workflows/` without asking first.** The
-  CI and bots in ADR-0008 were approved by Avra (2026-12-05); new workflows still need his OK.
+- **CI/CD is Claude's job (Avra, 2026-12-05: "handle ci cd yourself").** Claude keeps CI
+  green, fixes or tunes the workflows in `.github/`, and reviews and merges Dependabot and
+  other bot PRs by the merge rule above. CodeRabbit skips bot-authored PRs, so on those
+  Claude checks the release notes and the pinned SHA itself. Still ask first for anything
+  that **costs money** (paid plans, paid runners, Actions minutes beyond the free tier),
+  **publishes or deploys** (releases, DMG uploads, website or server deploys), touches
+  **secrets**, or weakens a safety check (secret scan, `ci-ok`, the main ruleset).
 
 ---
 

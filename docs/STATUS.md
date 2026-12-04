@@ -19,6 +19,8 @@ _Last updated: 2026-12-05_
 
 ## In progress
 - Nothing. Planning and setup are merged; M0 starts with issue #3.
+- Done 2026-12-05: Dependabot #17 (setup-node v7.1.0) merged after Claude's review; Claude
+  now owns CI/CD (CLAUDE.md §7).
 
 ## Next
 1. M0, in issue order: #3 skeleton → #4 project → #5 lint / #6 seams → #7 NotchGeometry →
@@ -28,9 +30,8 @@ _Last updated: 2026-12-05_
    Q5, Q14, Q15, Q18 before M5; Q2 before M6; Q17, Q26, Q29, Q30 before the growth track.
 
 ## Blockers
-- CodeRabbit is not enabled on this repo, and Copilot review is out of quota. Avra can add
-  NotchGoblin to the CodeRabbit app's repository access (GitHub › Settings › Applications).
-  Until then, PRs get our own diff review plus review agents on risky PRs.
+- None. CodeRabbit is enabled (Q31 yes) and the main ruleset requires `ci-ok`. Copilot
+  review is still out of quota; we don't block on it.
 
 ## Noticed, not fixed
 - The free AI reviewers (GitHub Models) post nothing: on 2026-12-05 the endpoint answers every

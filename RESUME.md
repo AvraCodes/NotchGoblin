@@ -30,8 +30,8 @@ _Last updated: 2026-12-05_
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. Avra: enable CodeRabbit for this repo and answer Q31 (it sends private code to a third
-   party). Add a branch rule on main requiring `ci-ok`.
+2. CodeRabbit is enabled, Q31 is yes, and the main ruleset (requires `ci-ok`, resolved
+   threads) is live. Claude owns CI/CD (CLAUDE.md §7).
 3. Start M0 with issue #3 (folder skeleton). Follow the M0 table in IMPLEMENTATION_PLAN:
    one branch and one PR per issue, `Closes #n`, milestone and labels set.
 4. Before the spikes (#9–#15), ask Avra Q27: which Macs and displays he can test on.
@@ -45,8 +45,8 @@ _Last updated: 2026-12-05_
   elsewhere, and we verify and fix what he pastes back.
 - The free AI reviewers (GitHub Models) currently post nothing: the endpoint returns a
   plain "OK". See STATUS "Noticed, not fixed".
-- CodeRabbit isn't enabled for this repo yet, and Copilot review is out of quota (STATUS
-  Blockers).
+- CodeRabbit skips bot PRs (Dependabot); review those yourself (release notes + pinned
+  SHA). Copilot review is out of quota; don't block on it.
 - The "not hackable" honesty note is in LICENSING.md §1. Walk Avra through LICENSING v0.2
   before M5.
 - The highest-risk spike is S2 (#10): native glass in a non-key panel may look foggy. If it
