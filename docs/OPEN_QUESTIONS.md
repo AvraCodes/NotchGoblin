@@ -35,3 +35,4 @@ write the answer here, and add an ADR if it is a real decision.
 | Q28 | Cap licence moves and resets at 3 per 30 days per key? | Yes | |
 | Q29 | Domain: buy now (about $10/yr) or use a free pages.dev address until sales? | pages.dev until sales | |
 | Q30 | The waitlist (G1) collects emails, so it needs a short privacy line (legal text). Will you write or approve it? | A 2-line notice: "We'll email you once at launch. Nothing else, ever." for you to approve | |
+| Q31 | CodeRabbit (and Copilot) send our **private source code** to a third-party service for review. OK? (security-reviewer, PR #2) | Yes for app code (no secrets ever live in git); you enable it knowingly | |

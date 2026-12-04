@@ -59,6 +59,7 @@ jobs:
       # Persona, rules and the review script from the target branch (trusted); the diff from the PR.
       # If the target branch doesn't have them yet (early stacked PRs), use the PR's copy.
       - name: Prepare the briefing and the diff
+        id: prep
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
@@ -70,6 +71,11 @@ jobs:
             out="$RUNNER_TEMP/board/$(basename "$f")"
             if git show "origin/$BASE_REF:$f" > "$out" 2>/dev/null; then
               continue
+            elif [ "$f" = .github/scripts/ai_review.py ]; then
+              # Never run the PR's own code with a token that can write to the PR.
+              echo "::warning::ai_review.py not on $BASE_REF yet; skipping the AI review."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
             elif [ -f "$f" ]; then
               echo "::warning::$f not on $BASE_REF yet; using the PR's copy."
               cp "$f" "$out"
@@ -82,6 +88,7 @@ jobs:
           gh pr diff "$PR" -R "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/board/pr.diff"
 
       - name: Review
+        if: steps.prep.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

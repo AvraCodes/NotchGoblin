@@ -44,12 +44,19 @@ if [ "${PR_AUTHOR:-}" != "dependabot[bot]" ] && [[ ",${PR_LABELS:-}," != *",skip
 fi
 
 # --- 3. No secrets or signing material -----------------------------------------------------
-secret_files=$(grep -E '(^|/)(\.env|\.dev\.vars)$|\.(p8|p12|pem|key|cer|mobileprovision)$' <<<"$changed_files" || true)
+# Checked across EVERY commit in the PR, not just the net diff: a key added in one commit
+# and deleted in the next still lives in the branch history on GitHub.
+added_files=$(git log --format= --name-only --diff-filter=A "$merge_base..$HEAD_SHA" | sort -u)
+secret_files=$(grep -iE '(^|/)(\.env(\..+)?|\.dev\.vars|id_rsa|id_ed25519|id_ecdsa)$|\.(p8|p12|pfx|pem|key|cer|jks|keychain|keychain-db|mobileprovision|provisionprofile)$' <<<"$added_files" \
+  | grep -viE '(^|/)\.env\.example$' || true)
 if [ -n "$secret_files" ]; then
-  fail "Secret or signing files must never be committed: $(tr '\n' ' ' <<<"$secret_files")"
+  fail "Secret or signing files must never be committed (even if deleted later): $(tr '\n' ' ' <<<"$secret_files")"
 fi
-if git diff "$merge_base" "$HEAD_SHA" | grep -E '^\+' | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
-  fail "A private key block was added in this PR. Remove it and rotate the key."
+# Secret-looking content in any added line of any commit: PEM/OpenSSH private keys, a
+# base64 PKCS8 Ed25519 key, a JWK private part, live payment keys and GitHub tokens.
+secret_pattern='-----BEGIN [A-Z ]*PRIVATE KEY-----|MC4CAQAwBQYDK2Vw|"d"[[:space:]]*:[[:space:]]*"[A-Za-z0-9_-]{20,}"|sk_live_[A-Za-z0-9]{10,}|rzp_live_[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'
+if git log -p --format= "$merge_base..$HEAD_SHA" | grep -E '^\+' | grep -qE -- "$secret_pattern"; then
+  fail "Something that looks like a private key or live API token was added in this PR's history. Remove it, rewrite the branch before merging, and rotate the secret."
 fi
 
 # --- 4. Native glass only: no imitations in the app ----------------------------------------

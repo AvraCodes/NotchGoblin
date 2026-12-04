@@ -138,13 +138,22 @@ jobs:
         with:
           fetch-depth: 0   # full history, so we can compare the PR against its base
           persist-credentials: false
+      # The check script comes from the TARGET branch, so a PR can't switch off its own
+      # secret check. Only the very first PR (before main has the script) uses its own copy.
       - name: Check commits, STATUS.md, secrets and imitated glass
         env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: bash .github/scripts/check-conventions.sh
+        run: |
+          script="$RUNNER_TEMP/check-conventions.sh"
+          if ! git show "origin/$BASE_REF:.github/scripts/check-conventions.sh" > "$script" 2>/dev/null; then
+            echo "::warning::check-conventions.sh not on $BASE_REF yet; using the PR's copy (first PR only)."
+            cp .github/scripts/check-conventions.sh "$script"
+          fi
+          bash "$script"
 
   # One check to require in branch rules: green when every job above passed or was skipped
   # because its pillar was untouched.
