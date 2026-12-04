@@ -5,7 +5,7 @@ write the answer here, and add an ADR if it is a real decision.
 
 | # | Question | Recommendation | Answer |
 | --- | --- | --- | --- |
-| Q1 | **Currency of "399"**: ₹399 (≈ US$4.70) or US$/€3.99? Which countries? | Price in USD (e.g. $4.99 or $9.99) through a merchant of record that localises prices; ₹399 for India | |
+| Q1 | **Currency of "299"** (Avra set 299 lifetime on 2026-12-05, was 399): ₹299 (≈ US$3.40) or US$2.99? Which countries? Fees eat ~20% of a $3.40 sale (see MARKET_AND_USERS.md §5) | ₹299 in India + a regional price elsewhere (e.g. US$4.99) through a merchant of record that localises prices | Amount: **299 lifetime** (Avra, 2026-12-05). Currency: open |
 | Q2 | **Apple Developer Program** account (US$99/yr) for Developer ID signing and notarisation. Without it, Gatekeeper blocks the DMG. | Needed before M6; can wait until then | |
 | Q3 | **Licence server hosting**: A) Cloudflare Workers + D1 (free) · B) the Adrian Azure VM · C) the payment provider's licence API | A | |
 | Q4 | **Minimum macOS 26** (needed for native Liquid Glass) and **Apple Silicon only**? | Yes to both | |

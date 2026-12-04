@@ -1,6 +1,6 @@
 ---
 name: licensing-engineer
-description: Builds NotchGoblin licensing: trial clock, Keychain store, Ed25519 token verification, activation client, the licence server, and the sign/notarise/DMG/Sparkle scripts.
+description: Builds NotchGoblin licensing: trial clock, Keychain store, Ed25519 token verification, activation client, and the sign/notarise/DMG/Sparkle scripts. The server side (LicenseServer/) belongs to backend-engineer; agree the API contract in LICENSING.md with it.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: inherit
 ---

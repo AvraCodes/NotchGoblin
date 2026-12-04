@@ -1,10 +1,14 @@
 # RESUME: start here in a new session
 
-_Last updated 2026-12-05 by the setup session (run from Project_Adrian)._
 
 ## Where we are
-- The scaffold is done: CLAUDE.md (rules), docs (PRD, ARCHITECTURE, PLAN, LICENSING,
-  DESIGN, 5 ADRs, OPEN_QUESTIONS, STATUS), 8 agents, 6 skills, PR template, .gitignore.
+- The scaffold is done: CLAUDE.md (rules), docs (PRD, MARKET_AND_USERS, ARCHITECTURE, PLAN,
+  LICENSING, DESIGN, 6 ADRs, OPEN_QUESTIONS, STATUS), 17 agents, 7 project skills, PR
+  template, .gitignore.
+- **Price is now 299 lifetime** (Avra, 2026-12-05). The currency is still Q1.
+- The full team map (marketing, sales, CTO, backend, frontend, designers, animator,
+  researchers) is in CLAUDE.md §5. Taste (`design-taste-frontend`) is installed user-level
+  for the website; impeccable is vendored in `.claude/skills/`.
 - No code yet. No GitHub workflows (ask Avra first).
 - Repo: https://github.com/AvraCodes/NotchGoblin (private).
 
@@ -21,5 +25,7 @@ _Last updated 2026-12-05 by the setup session (run from Project_Adrian)._
 ## Things to remember
 - The "not hackable" honesty note is in LICENSING.md §1. Avra has not seen the full design
   yet; walk him through it before M5.
-- Droppy research summary: PRD §5 (all its features mapped into v1.0 → v3.0).
+- Droppy research summary: PRD §5 (all its features mapped into v1.0 → v3.0). Competitors,
+  prices and personas: `docs/00-vision/MARKET_AND_USERS.md` (Droppy is €9.13 lifetime, 2 Macs,
+  macOS 14+).
 - Design skills: DESIGN.md §6. The Liquid Glass skills are in `.claude/skills/`.

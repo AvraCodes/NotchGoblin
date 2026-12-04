@@ -10,3 +10,4 @@ Consequences. Status is Proposed, Accepted or Superseded.
 | [0003](0003-native-liquid-glass-only.md) | Native Liquid Glass only, macOS 26+ | Proposed (needs Q4) |
 | [0004](0004-dmg-not-app-store.md) | Ship a notarised DMG, not the Mac App Store | Proposed |
 | [0005](0005-signed-licence-tokens.md) | Ed25519-signed licence tokens + server trial | Proposed (needs Q3, Q5) |
+| [0006](0006-team-agents-and-design-skills.md) | Full virtual team of agents; where design skills live | Accepted |

@@ -14,7 +14,7 @@ widgets. It is inspired by the feature set of getdroppy.app, but Avra designs hi
 name and personality: we copy no branding, art, copy or code from Droppy.
 
 Business model: download a DMG from our site, get a **72-hour free trial** with every
-feature unlocked, then pay **399 (currency: Q1)** for a **lifetime licence key**. Without a
+feature unlocked, then pay **299 (currency: Q1)** for a **lifetime licence key**. Without a
 valid key the app stops working after 72 hours.
 
 Full spec: `docs/00-vision/PRD.md`. Repo: https://github.com/AvraCodes/NotchGoblin (private).
@@ -39,9 +39,11 @@ NotchGoblin/
 │   └── DesignSystem/             ←   glass surfaces, motion, type, colour
 ├── AppTests/                     ← unit tests (XCTest / Swift Testing)
 ├── LicenseServer/                ← PILLAR: tiny licence service (stack: Q3)
+├── Website/                      ← PILLAR: marketing site (created when the website task starts; Q16)
 ├── scripts/                      ← build, sign, notarise, make DMG
 ├── docs/
 │   ├── 00-vision/PRD.md                  ← what and why, users, versions
+│   ├── 00-vision/MARKET_AND_USERS.md     ← competitors, prices, personas, price reasoning
 │   ├── 01-architecture/ARCHITECTURE.md   ← modules, windows, data, flows
 │   ├── 02-plan/IMPLEMENTATION_PLAN.md    ← milestones, tasks, acceptance criteria
 │   ├── 03-licensing/LICENSING.md         ← trial + key design and threat model
@@ -49,12 +51,14 @@ NotchGoblin/
 │   ├── 05-reviews/                       ← zoom-out reviews
 │   ├── 06-process/WORKFLOW.md            ← git, branches, PRs, reviews, asking
 │   ├── 07-design/DESIGN.md               ← design language, Liquid Glass rules, skills
+│   ├── 08-growth/                        ← marketing + sales drafts (marketing-lead, sales-lead)
+│   ├── 09-research/                      ← research notes (market-researcher, tech-researcher)
 │   ├── STATUS.md                         ← living progress board (update every PR)
 │   └── OPEN_QUESTIONS.md                 ← questions for Avra with context and answers
 └── .claude/
-    ├── agents/                ← sub-agent definitions
+    ├── agents/                ← 17 sub-agent definitions (§5)
     └── skills/                ← project skills (ship-pr, zoom-out-review, plan-review,
-                                  add-module, liquid-glass, swiftui-liquid-glass)
+                                  add-module, liquid-glass, swiftui-liquid-glass, impeccable)
 ```
 
 ---
@@ -144,12 +148,28 @@ sections to read, and "do not touch anything else".
 | --- | --- | --- |
 | `macos-engineer` | App core: notch window, AppKit bridges, modules, persistence, permissions | Yes |
 | `ui-engineer` | SwiftUI views, Liquid Glass, motion, settings, onboarding | Yes |
-| `licensing-engineer` | Trial clock, key verification, activation, licence server, DMG/notarise scripts | Yes |
+| `licensing-engineer` | In-app trial clock, key verification, activation client, DMG/notarise/Sparkle scripts | Yes |
+| `backend-engineer` | `LicenseServer/`: activation API, payment webhooks, key emails | Yes |
+| `web-engineer` | Front-end dev for the marketing website in `Website/` | Yes |
+| `motion-designer` | Animator: motion specs and shared motion tokens in `App/DesignSystem/Motion/` | Yes (motion only) |
 | `qa-engineer` | Test plans, unit/UI tests, manual test scripts, finding bugs | Tests only |
 | `security-reviewer` | Licensing threat model, crack resistance, secrets, privacy | No (review) |
 | `cto-reviewer` | Zoom-out: architecture, scope, debt, cost, risk | No (review) |
-| `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth 399? | No (review) |
+| `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth 299? | No (review) |
 | `design-critic` | Does every screen meet DESIGN.md and Apple HIG? Glass used right? | No (review) |
+| `product-designer` | Flows, every state, screen specs before the ui-engineer builds | Specs only |
+| `brand-designer` | Goblin personality, icon direction, palette, sounds, press kit | Briefs / SVG drafts |
+| `marketing-lead` | Positioning, launch plan, website and store copy, outreach lists | Docs only |
+| `sales-lead` | Pricing options, checkout funnel, regional prices, refunds (Avra decides) | Docs only |
+| `market-researcher` | Competitors, prices, reviews, what users want | Research notes |
+| `tech-researcher` | Apple API questions, every VERIFY, throwaway spikes | Spikes only |
+
+Team map (what Avra asked for → agent): CTO → `cto-reviewer`; backend dev →
+`backend-engineer`; frontend dev → `ui-engineer` (app) and `web-engineer` (website);
+designers → `product-designer`, `brand-designer`, `design-critic`; animator →
+`motion-designer`; researchers → `market-researcher`, `tech-researcher`; marketing lead →
+`marketing-lead`; sales lead → `sales-lead`. Growth agents never post, publish, email or
+spend: they draft, and Avra acts (§6).
 
 Rules:
 - Don't spawn a sub-agent for a 5-minute task you can do directly.
@@ -257,6 +277,6 @@ make dmg        # Release build → signed → notarised → stapled DMG (needs 
   building starts.
 - Never drop an explicit request on a reviewer's advice; ask him first.
 - He likes a clear, consistent design language: polish it, don't drift.
-- Design skills he wants used (see DESIGN.md §6): impeccable, hairline (for marketing-site
-  line art), Vercel web interface guidelines (website only), the Liquid Glass skills here,
+- Design skills he wants used (see DESIGN.md §6): impeccable, taste (`design-taste-frontend`,
+  website only), hairline (for marketing-site line art), Vercel web interface guidelines (website only), the Liquid Glass skills here,
   and Apple's Human Interface Guidelines.

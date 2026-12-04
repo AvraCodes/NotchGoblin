@@ -70,7 +70,8 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 | --- | --- | --- |
 | `liquid-glass` (rshankras, MIT, macOS 27-verified) | `.claude/skills/liquid-glass` | SwiftUI and **AppKit** glass APIs, rules, widgets |
 | `swiftui-liquid-glass` (Dimillian, MIT) | `.claude/skills/swiftui-liquid-glass` | The review and implementation checklist for glass |
-| `impeccable` | user-level skill | Design critique, polish and audit of every screen; also the marketing site |
+| `impeccable` (pbakaus, Apache-2.0) | `.claude/skills/impeccable` (vendored copy, travels with the repo) | Design critique, polish and audit of every screen, native included; also the marketing site |
+| `design-taste-frontend` ("taste", Leonxlnx, MIT, pinned at 952435f) | user-level skill `~/.claude/skills/design-taste-frontend` (39 MB, so not vendored) | **Marketing website only.** It is a web skill with a browser "finish gate"; never use it for the app's SwiftUI |
 | `frontend-design` | plugin skill | A clear aesthetic direction for the website and the onboarding |
 | `hairline-create` / `hairline-adopt` | user-level skills | Line-art figures for the **marketing website** (not inside the app) |
 | `web-interface-guidelines` (Vercel) | user-level skill | The marketing website only |
