@@ -25,11 +25,13 @@ _Last updated: 2026-12-05_
   - M0 has 13 issues, #3–#15.
   - CI ported from Project_Adrian: `ci-ok`, labels, conventions, AI review, Dependabot,
     CodeRabbit config.
-- **PRs:** #1 (plan, docs) and #2 (CI and bots, stacked on #1).
+- **Merged:** #1 (plan, docs), #2 (CI and bots), #16 (Avra's Project_Adrian rules, now in
+  CLAUDE.md and DESIGN.md §6a; the source is `docs/06-process/HANDOVER_FROM_ADRIAN.md`).
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. Merge #1, retarget #2 to main, wait for `ci-ok`, then merge #2 (CLAUDE.md §7 merge rule).
+2. Avra: enable CodeRabbit for this repo and answer Q31 (it sends private code to a third
+   party). Add a branch rule on main requiring `ci-ok`.
 3. Start M0 with issue #3 (folder skeleton). Follow the M0 table in IMPLEMENTATION_PLAN:
    one branch and one PR per issue, `Closes #n`, milestone and labels set.
 4. Before the spikes (#9–#15), ask Avra Q27: which Macs and displays he can test on.

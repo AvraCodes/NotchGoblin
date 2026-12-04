@@ -6,7 +6,7 @@ _Last updated: 2026-12-05_
 
 | Milestone | State |
 | --- | --- |
-| Setup (docs, agents, skills, workflow) | Done: PR #1 (plan) and PR #2 (CI, bots) |
+| Setup (docs, agents, skills, workflow) | Done: PR #1 (plan) and PR #2 (CI, bots) merged |
 | Plan review (all reviewer agents) | **Done**: 3 rounds, approved; record in `docs/05-reviews/plan-review-2026-12-05.md` |
 | M0 Foundations + spikes | Ready: 13 issues (#3–#15) in GitHub milestone M0 |
 | M1–M7 | Not started |
@@ -18,9 +18,7 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
-- PR #2 (CI and bots): security review fixes applied (secret scan over every commit with
-  more patterns, conventions script loaded from the base branch, the AI reviewer never runs
-  the PR's own script). Merge once `ci-ok` is green.
+- Nothing. Planning and setup are merged; M0 starts with issue #3.
 
 ## Next
 1. M0, in issue order: #3 skeleton → #4 project → #5 lint / #6 seams → #7 NotchGeometry →

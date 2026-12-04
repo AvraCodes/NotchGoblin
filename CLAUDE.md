@@ -1,7 +1,8 @@
 # CLAUDE.md: how we work on NotchGoblin
 
 Read this whole file at the start of every session. It is the one source of truth for *how*
-we work. The *what* lives in `docs/`. If you are resuming, read `RESUME.md` next.
+we work. It carries over Avra's rules from Project_Adrian
+(`docs/06-process/HANDOVER_FROM_ADRIAN.md`); where they differ, this file wins. The *what* lives in `docs/`. If you are resuming, read `RESUME.md` next.
 
 ---
 
@@ -182,9 +183,13 @@ Rules:
 - Don't spawn a sub-agent for a 5-minute task you can do directly.
 - Run at most 2 code-writing sub-agents at once, and never on the same files.
 - Review every sub-agent diff yourself before committing. You own the commit.
-- **Who writes code:** Claude writes all code that needs judgement. Codex reviews ideas,
-  structure and diffs. Only mechanical chores (renames, boilerplate, regenerating files,
-  doc tidy-ups) go to Codex, through a self-contained hand-off prompt.
+- **Who writes code:** Claude writes all code, including heavy, multi-file and
+  security-critical work. Don't ask whether to hand code off. Codex reviews ideas,
+  structure and diffs: when a PR or milestone is ready, give Avra a **short review brief**
+  he can paste into Codex (what changed, where to look, the risky parts). At sprint end the
+  `review-handoff` skill writes the full prompt. Only mechanical chores (renames,
+  boilerplate, regenerating files, doc tidy-ups) go to Codex, through a self-contained
+  hand-off prompt.
 - **Saving tokens (approved by Avra):** keep agent briefs tight and point at exact doc
   sections. Run local review agents only on risky PRs (licensing, security, windowing).
   Use Sonnet only for purely mechanical sub-agent work, never for licensing or security.
@@ -242,7 +247,9 @@ decision.
   GitHub bots (ADR-0008, WORKFLOW §5): CI (`ci-ok`), area/size labels, two free AI reviewers
   on GitHub Models, CodeRabbit (`@coderabbitai review`; free-tier limit), GitHub Copilot
   review, and Dependabot.
-  All advisory. Fix real findings with new commits and reply on each thread.
+  All advisory. Fix real findings with new commits and reply on each thread. If CodeRabbit
+  or Copilot is rate-limited or unavailable, don't block on it: review the diff yourself
+  (plus a local review agent for risky PRs) and continue.
 - **Sprint code reviews are delegated to Avra** (WORKFLOW §5a): at each sprint end, run the
   `review-handoff` skill to write a self-contained prompt he sends to another agent. When he
   pastes the findings back, verify each one, fix the real ones and log the outcome.
@@ -291,7 +298,11 @@ make dmg        # Release build → signed → notarised → stapled DMG (needs 
 ## 11. Avra's standing preferences (carried over from Project_Adrian)
 
 - He works from his phone often. Keep updates short and make progress without blocking on
-  him, but ask before anything in §6.
+  him, but ask before anything in §6. Plain language in chat and in every document.
+- He likes to see it running: once the app exists, keep a Debug build running (`make run`)
+  and tell him exactly what to hover, drop or click to see the change. For the website,
+  keep a local preview running and say what to refresh.
+- Run one test suite at a time on the laptop.
 - Keep `RESUME.md` current so a new session doesn't spend tokens re-deriving context.
 - Plan reviews: every reviewer critiques within our limits, and everyone approves before
   building starts.
