@@ -14,9 +14,9 @@
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. Ask Avra the blocking questions in `docs/OPEN_QUESTIONS.md`: **Q3 licence
-   server, Q4 macOS 26 + Apple Silicon only, Q7 flavour**. Use the CLAUDE.md §6 format,
-   and ask several at once.
+2. Q1, Q3, Q4 and Q7 are answered (₹399/$4.99; Cloudflare; macOS 26+ on Apple Silicon;
+   Droppy-like feel, brand questions asked on the go). Ask the rest only when a milestone
+   needs them, in the CLAUDE.md §6 format, several at once.
 3. Run the `plan-review` skill on PRD + ARCHITECTURE + IMPLEMENTATION_PLAN + LICENSING. All
    reviewers critique and approve; fold in the fixes; show Avra the final plan.
 4. Start M0 on branch `feat/m0-foundations`: project.yml, Makefile, lint config, spikes

@@ -12,7 +12,7 @@ provider webhook that mints keys, and key-recovery email.
 Read first: `CLAUDE.md`, `docs/03-licensing/LICENSING.md` (all of it), ADR-0005,
 `docs/01-architecture/ARCHITECTURE.md` (server section), and your brief.
 
-Rules: boring tech, $0 running cost until sales (Q3; default Cloudflare Workers + D1). No
+Rules: boring tech, $0 running cost until sales (Q3: Cloudflare Workers + D1). No
 secret in git, logs or responses: signing keys and API keys come from the platform's secret
 store, and `.env.example` lists each variable. Verify every webhook signature. Rate-limit
 activation. Store the minimum: key hash, install ID, app version, timestamps. Every file gets

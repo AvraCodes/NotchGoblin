@@ -13,6 +13,10 @@ the rulebook that every UI task and the `design-critic` agent check against.
    language: the pill morphs into the shelf, cards rise in with a short stagger.
 4. **Our personality, in small doses.** The goblin appears only in empty states, onboarding
    and moments of delight (Q7), never in the middle of a task.
+5. **Droppy as the feel reference (Q7, Avra 2026-12-05).** Where this file leaves a choice
+   open, match how Droppy feels: layouts, density, interactions and motion. Never copy its
+   icon, illustrations, words or assets. Ask Avra about brand choices as they come up (accent
+   colour, sounds, icon, how much goblin). Log each answer in OPEN_QUESTIONS.md.
 
 ## 2. Liquid Glass rules (from Apple's guidance; see the skills)
 

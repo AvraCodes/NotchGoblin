@@ -1,6 +1,6 @@
 # ADR-0005: Ed25519-signed licence tokens and a server-recorded trial
 
-Status: Proposed (needs Q3, Q5, Q14)
+Status: Proposed (Q3 answered: Cloudflare Workers + D1; still needs Q5, Q14)
 
 **Context:** Avra wants the app unusable after 72 hours without a key, and "not hackable".
 No offline app can be made uncrackable; see docs/03-licensing/LICENSING.md §1.

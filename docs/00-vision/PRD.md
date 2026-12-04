@@ -17,7 +17,10 @@ The feature set is inspired by getdroppy.app (Droppy). We match its breadth over
 versions but use **our own name, look, words, icons and code**. We copy none of Droppy's
 branding, art, copy or source.
 
-Avra's flavour (to be defined with him, **Q7**). Starting ideas:
+Avra's flavour (**Q7**, 2026-12-05): **ask him on the go**. Until he says otherwise, the look and
+feel follows Droppy's as closely as we can: the same kind of layouts, density, interactions
+and motion. Our name, icon, illustrations, words, sounds and code stay our own; we never copy
+Droppy's assets or text. Ideas to put to him as they come up:
 - **The goblin hoards your stuff.** A small, tasteful personality: the shelf is the goblin's
   stash. Shown in the empty states, the onboarding and the sounds, never in the way of work.
 - **Exact system Liquid Glass**, tuned with care (grouping, morphing, tint), not a
@@ -119,11 +122,11 @@ example, CleanMyMac) and the MacBook camera-island integration, unless Avra asks
 ## 6. Non-goals for v1
 
 No accounts or logins (the licence key is the identity). No cloud. No iOS app. No Mac App
-Store build. No Intel-specific work (**Q4**: Apple Silicon only?).
+Store build. No Intel support: Apple Silicon only (Q4 answered).
 
 ## 7. Requirements that apply to everything
 
-- **Minimum macOS: 26 Tahoe** (**Q4**), because native Liquid Glass only exists there. On
+- **Minimum macOS: 26 Tahoe** (Q4 answered), because native Liquid Glass only exists there. On
   older systems we would have to recreate the glass, which Avra ruled out.
 - **Performance:** idle CPU under 0.5% and memory under ~80 MB with the shelf closed.
   The shelf opens in under 120 ms.

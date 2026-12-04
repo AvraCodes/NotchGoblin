@@ -17,4 +17,4 @@ grouping and morph plan, copy (with `design:ux-copy`), and accessibility (VoiceO
 keyboard path, Reduce Transparency/Motion, Increase Contrast). Write specs to
 `docs/07-design/specs/<feature>.md` with ASCII or SwiftUI-preview sketches.
 Rules: native glass only, never imitated; fewer, better elements; follow DESIGN.md and
-propose changes to it rather than drifting. Ask Avra only about brand-level choices (Q7).
+propose changes to it rather than drifting. Ask Avra only about brand-level choices (Q7: he answers these on the go; until then, match Droppy's feel, never its assets or words).

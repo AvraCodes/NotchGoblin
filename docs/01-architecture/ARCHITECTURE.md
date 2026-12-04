@@ -9,13 +9,13 @@ spike in M0/M1 before we build on it.
 | --- | --- | --- |
 | Language | Swift 6, strict concurrency | Native, fast, the only real option for system glass |
 | UI | SwiftUI, with AppKit where needed | `.glassEffect` and `GlassEffectContainer` are SwiftUI; the notch panel and event monitors are AppKit |
-| Minimum OS | macOS 26 Tahoe (**Q4**) | Native Liquid Glass |
+| Minimum OS | macOS 26 Tahoe, Apple Silicon only (Q4 answered) | Native Liquid Glass |
 | Project | XcodeGen `project.yml` → generated `.xcodeproj` (ADR-0002) | Readable diffs, no merge conflicts in `.pbxproj` |
 | Persistence | SwiftData for shelf and clipboard metadata; files are referenced by security-scoped bookmarks | Built in, no extra dependency |
 | Secrets on device | Keychain | Licence token, trial marker, clipboard encryption key |
 | Updates | Sparkle 2 (EdDSA-signed appcast) | The standard for DMG apps (**Q10**) |
 | Distribution | Developer ID-signed, notarised, stapled DMG (ADR-0004) | The App Store sandbox blocks the global event monitors and media access we need |
-| Licence server | Cloudflare Worker + D1 (**Q3**) | $0, no server to maintain |
+| Licence server | Cloudflare Worker + D1 (Q3 answered) | $0, no server to maintain |
 | Tests | Swift Testing for logic, XCUITest for a few flows, a manual test script for windowing | |
 | Lint | SwiftLint + swift-format | |
 

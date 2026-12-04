@@ -38,7 +38,7 @@ NotchGoblin/
 │   ├── Settings/                 ←   preferences, onboarding, permissions
 │   └── DesignSystem/             ←   glass surfaces, motion, type, colour
 ├── AppTests/                     ← unit tests (XCTest / Swift Testing)
-├── LicenseServer/                ← PILLAR: tiny licence service (stack: Q3)
+├── LicenseServer/                ← PILLAR: tiny licence service (Cloudflare Workers + D1, Q3)
 ├── Website/                      ← PILLAR: marketing site (created when the website task starts; Q16)
 ├── scripts/                      ← build, sign, notarise, make DMG
 ├── docs/

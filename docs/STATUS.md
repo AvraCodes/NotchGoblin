@@ -21,7 +21,7 @@ _Last updated: 2026-12-05_
 -
 
 ## Next
-1. Avra answers Q2–Q4 at least (Apple account timing, server choice, macOS 26).
+1. Q1, Q3, Q4 and Q7 answered (2026-12-05). Q2 is needed before M6. Q5, Q8, Q14 and Q15 are needed before M5.
 2. Run `plan-review`; fold in the fixes; Avra approves.
 3. M0: project.yml, Makefile, spikes S1–S4.
 
