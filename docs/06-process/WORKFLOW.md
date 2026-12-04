@@ -34,7 +34,14 @@ or DMGs.
 - `gh pr create --base <main or the PR below> --assignee AvraCodes` with
   `.github/pull_request_template.md`. Stack PRs instead of waiting. Merge base updates into
   stacked branches; never force-push a branch that has a PR.
-- Title: `M<n>: <change in plain words>`. Aim for under ~400 changed lines.
+- Title: a conventional commit line, `type(pillar): change in plain words` (the milestone
+  goes in the PR's milestone field, not the title). Aim for under ~400 changed lines.
+- **Every PR closes an issue** (`Closes #n` in the body) and carries the issue's milestone
+  and labels. Every task in the plan is a GitHub issue (template: task, spike or bug) with
+  a milestone, `area/*`, `type/*`, the owner `agent/*` label and a size.
+- **Spikes** are closed by an ADR PR, never by merging the spike branch.
+- Each milestone ends with a **demo** for Avra: a 30-second screen recording or
+  screenshots of what now works.
 - Post the link to Avra with three lines: what it does, how to test, what he must decide.
 - If `gh pr edit --base` fails (Projects-classic GraphQL error), use
   `gh api -X PATCH repos/AvraCodes/NotchGoblin/pulls/N -f base=main`.

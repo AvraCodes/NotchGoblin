@@ -36,11 +36,14 @@ NotchGoblin/
 │   ├── Modules/                  ←   clipboard, now playing, HUD, calendar, widgets
 │   ├── Licensing/                ←   trial clock, key check, activation client
 │   ├── Settings/                 ←   preferences, onboarding, permissions
-│   └── DesignSystem/             ←   glass surfaces, motion, type, colour
-├── AppTests/                     ← unit tests (XCTest / Swift Testing)
+│   ├── DesignSystem/             ←   glass surfaces, tokens, motion, type, colour
+│   └── Core/                     ←   app entry, test seams (Clock, SecureStore, …), SessionState
+├── AppTests/                     ← unit tests; mirrors App/ (AppTests/Notch, AppTests/Core, …)
 ├── LicenseServer/                ← PILLAR: tiny licence service (Cloudflare Workers + D1, Q3)
-├── Website/                      ← PILLAR: marketing site (created when the website task starts; Q16)
-├── scripts/                      ← build, sign, notarise, make DMG
+├── Website/                      ← PILLAR: marketing site (Q16)
+├── fixtures/                     ← shared test data (signed licence tokens checked by app + server)
+├── scripts/                      ← build, sign, notarise, DMG, measure-idle, screenshots
+└── .github/                      ← CI, labels, AI review, issue templates, PR template
 ├── docs/
 │   ├── 00-vision/PRD.md                  ← what and why, users, versions
 │   ├── 00-vision/MARKET_AND_USERS.md     ← competitors, prices, personas, price reasoning

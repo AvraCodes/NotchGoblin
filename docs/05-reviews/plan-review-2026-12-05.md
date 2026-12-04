@@ -42,3 +42,13 @@ nothing, since the DMG is a free download). Questions raised for Avra: Q14, Q15,
 
 (Changed parts only, sent to cto-reviewer, tech-lead, security-reviewer and design-critic,
 to save credits per Avra.)
+
+| Reviewer | Verdict | Remaining findings → fix |
+| --- | --- | --- |
+| cto-reviewer | CHANGES NEEDED | Open panel swallows clicks → only the drawn shape takes clicks (S1, ARCH §3). Island hot zone covers menus → thin top strip. Seven seams too early → four in M0. Spike hardware → API spikes in a free macOS 26 VM. Encrypted index → decrypt into memory. Debug builds lock at 72h → `-licenseState` flag. Waitlist privacy line → Q30. DMGs on R2 (Pages 25 MiB cap) |
+| tech-lead | CHANGES NEEDED | No issues, templates or type/owner labels → issues per task, templates, labels. Folder layout under-specified → CLAUDE §2 tree (Core, fixtures, AppTests mirror). M0 task table with owners, sizes, dependencies. S1 → S2 first (S2 can stop the project). `ci-ok` needs #2 merged. Conventional PR titles; retitle #1. Demo per milestone |
+| security-reviewer | CHANGES NEEDED | "Freeze" could stop the trial forever → `effectiveNow = max(wall, highWater + uptime)`. Repeatable offline trial → threat row (accepted). Webhook event + mint in one D1 batch. `/refresh` needs the token, deletes on revoke, rate-limited. Self-check only `#if DEBUG`, pins the bundle id. "Anonymous" not "random"; IP in PRD §7. ADR-0005 offline wording |
+| design-critic | CHANGES NEEDED | Keyboard/VoiceOver state; `settings.md` in M1 D; closed island look; concentric corners; drag-out and locked-while-open states; contrast tool; `Color.accentColor` until Q7 |
+
+All round-2 findings were applied on 2026-12-05. Round 3 is one combined check (to save
+credits).
