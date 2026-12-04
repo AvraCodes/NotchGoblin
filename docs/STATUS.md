@@ -7,8 +7,8 @@ _Last updated: 2026-12-05_
 | Milestone | State |
 | --- | --- |
 | Setup (docs, agents, skills, workflow) | Done (initial scaffold) |
-| Plan review (all reviewer agents) | **In progress**: rounds 1 (12 reviewers) and 2 (CTO, tech lead, security, design) folded into plan v0.2; round 3 check |
-| M0 Foundations + spikes | Not started |
+| Plan review (all reviewer agents) | **In progress**: **Done**: 3 rounds, all findings folded into plan v0.2; waiting for Avra's OK |
+| M0 Foundations + spikes | Ready: 13 issues (#3–#15) in GitHub milestone M0 |
 | M1–M7 | Not started |
 
 ## Done

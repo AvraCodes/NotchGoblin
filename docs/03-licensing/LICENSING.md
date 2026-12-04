@@ -18,7 +18,8 @@ impossible to crack, and the big commercial apps get cracked too. So our goals a
    protection, because the DMG is a free download, so updates stay public.)
 5. **Paying users are never punished:** the app works offline for a long time and never
    locks someone out because our server is down. Honest trial users are not punished
-   either: doubtful cases freeze or extend the trial, never cut it short.
+   either: a clock problem or an unreachable server never cuts the trial short, and the
+   trial counts real time (§2).
 
 ## 2. Trial (72 hours)
 
@@ -142,7 +143,7 @@ deletes the stored token and shows the locked state.
 
 **Rate limits:** the Workers Rate Limiting binding, per IP and per key, on `/activate`,
 `/refresh`, `/trial/start`, `/deactivate` and `/reset-seats` (VERIFY it is free; otherwise a counter in
-D1). Free-tier limits to remember: 100k requests/day, 100k D1 writes/day, 10 ms CPU per
+D1 keyed on a salted IP hash that expires within an hour, so no IP address is stored). Free-tier limits to remember: 100k requests/day, 100k D1 writes/day, 10 ms CPU per
 request. Ed25519 signing fits.
 
 **Key recovery in v1:** the merchant of record's receipt and customer portal carry the

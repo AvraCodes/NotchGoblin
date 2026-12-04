@@ -52,3 +52,11 @@ to save credits per Avra.)
 
 All round-2 findings were applied on 2026-12-05. Round 3 is one combined check (to save
 credits).
+
+## Round 3 (one combined check for CTO, tech lead, security, design)
+
+27 of 30 round-2 items were verified as applied. Three one-line gaps were fixed on
+2026-12-05: LICENSING §1 wording now matches §2; the fallback rate limiter keys on a salted
+IP hash that expires within an hour (so the PRD's "IP not stored" holds); ARCHITECTURE §9
+marks which seams come in M0. The `type/*` and `agent/*` labels already exist on GitHub.
+**Result: approved for building, pending Avra's OK.**
