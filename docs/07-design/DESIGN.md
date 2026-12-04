@@ -110,6 +110,28 @@ Apple's docs for any new 27-only options and gate them with `#available(macOS 27
 Skills found but **not** added (read, and they overlap): haider-nawaz/liquid-glass-skill (MIT
 in plugin.json but no licence file), xenitV1/liquid-glass-skill (cross-platform, web-first).
 
+## 6a. Taste rules Avra set on Project_Adrian (apply to the app and the website)
+
+- **Impressive through craft, never weight:** typography, spacing, alignment, motion detail
+  and real product evidence (real screenshots and recordings, never fake UI).
+- **Keep the design language and polish it.** Don't drift to a new look.
+- **No "AI slop" or templated look.** He has rejected:
+  - small dot or eyebrow labels above headlines;
+  - text crammed into one column next to an image;
+  - uneven spacing between blocks;
+  - widths that don't line up;
+  - plain, "shabby" inputs such as a bare search box.
+- **Alignment is measured, not eyeballed:** artwork lines up visibly with the text beside
+  it. Check bounding boxes and screenshots: Xcode's view debugger for the app, a real
+  browser for the site.
+- **Website only:**
+  - Animation is CSS and SVG only, plus motion.dev's small `animate` function where needed.
+    No React animation wrappers, no video exports for UI motion.
+  - Pages are server-rendered or static and light. Check each dependency's JS size.
+  - Fonts are self-hosted; no third-party requests on our own pages.
+  - A light/dark toggle that follows the system until pressed and is remembered in the
+    browser. Print always uses light.
+
 ## 7. States (every one needs a design before its milestone)
 
 | State | Milestone | What the user can do |
