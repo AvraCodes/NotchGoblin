@@ -12,7 +12,7 @@ Read this before the PRD when you need to know *why* a scope or price choice was
 
 NotchGoblin is a notch shelf for the Mac. You hover the notch and a native Liquid Glass panel
 holds your files, clipboard, music, next meeting and small widgets. It ships as a DMG with a
-72-hour full trial. After that you need a lifetime key, at **299** (currency still open, Q1).
+72-hour full trial. After that you need a lifetime key, at **₹399 in India, US$4.99 elsewhere** (Q1, ADR-0007).
 One founder builds it, with $0 running costs until the first sales.
 
 ## 2. The market (read 2026-12-05)
@@ -40,7 +40,8 @@ page goes up.**
    - **Exact native Liquid Glass**, done with more care than anyone else (ADR-0003).
    - **Fewer features, each one polished**, so the app feels like part of macOS.
    - **A personality** (the goblin), quiet and tasteful (Q7).
-   - **Price.** If 299 means ₹299 (about US$3.40), we are the cheapest paid option.
+   - **Price.** ₹399 / US$4.99 is about half of Droppy's €9.13, and well below NotchNook's
+     ~$25.
 3. **Our biggest scope risk is macOS 26+ only** (Q4). Droppy runs on macOS 14 and up. Native
    glass needs macOS 26, so every Mac on Sonoma or Sequoia is outside our market. We accept
    that because Avra wants the exact system glass, not a recreation. Know the cost.
@@ -52,7 +53,7 @@ page goes up.**
 | **Riya, designer or developer** | 14"/16" MacBook Pro, drags files between Figma, Slack, Finder and Mail all day | The file shelf saves dozens of trips a day, and it looks like Apple made it | Shelf lag, hover that opens by accident, lost files |
 | **Karan, power user** | Already runs a menu bar manager, a clipboard manager and a media controller | One beautiful app that replaces three | Missing features compared with Droppy or NotchNook, battery drain |
 | **Island users** | iMac, Mac mini, Studio Display or external screen, no notch | They want the notch experience without a notch | An island that looks bolted on |
-| **Price-sensitive buyers (India, students)** | MacBook Air M-series owners, very aware of price | ₹299 is an impulse buy, below a pizza | A foreign-currency checkout, failed UPI or cards, GST surprises |
+| **Price-sensitive buyers (India, students)** | MacBook Air M-series owners, very aware of price | ₹399 is an impulse buy, about the price of a pizza | A foreign-currency checkout, failed UPI or cards, GST surprises |
 
 The fourth persona is new. A ₹ price makes India a real launch market. UPI and Indian cards
 must work at checkout, which feeds Q15.
@@ -71,24 +72,22 @@ the list:
 
 All of Droppy's features stay on the roadmap (**requested by Avra**).
 
-## 5. Price: 299 lifetime (Avra, 2026-12-05)
+## 5. Price: ₹399 India, US$4.99 elsewhere (Avra, 2026-12-05)
 
-Avra changed the price from 399 to **299, one time, lifetime**. The currency is still open
-(Q1).
+History: 399 in the first brief, then 299, then Avra chose option A from Q1 with **₹399 in
+India and US$4.99 everywhere else**, one time, lifetime (ADR-0007).
 
-- **If ₹299 (about US$3.40):** The cheapest paid notch app, an easy impulse buy. The risk is
-  fees. Merchant-of-record fees are about 5% + US$0.50 per sale (Paddle and Lemon Squeezy
-  list prices, **verify**). That takes about 20% of a US$3.40 sale before tax. On 100 sales
-  you net roughly ₹23k–24k before income tax. A ₹ price also has to coexist with a USD
-  price for other countries.
-- **If US$2.99:** Same fee problem, and it looks cheaper than Droppy's €9, which could hurt
-  how people judge the quality.
-- **Recommendation for Q1:** ₹299 in India, and a regional price elsewhere (for example
-  US$4.99 / €4.99) through a merchant of record that localises prices. Avra decides. The
-  `sales-lead` agent owns the full comparison.
+- **Fees:** a merchant of record charges about 5% + US$0.50 per sale (Paddle and Lemon
+  Squeezy list prices, **verify**). That is roughly 15–16% of a $4.99 or ₹399 (about $4.50)
+  sale, before sales tax and income tax. Acceptable, but it rules out discounts much below
+  this price.
+- **Checkout must** show ₹ in India with UPI and Indian cards, and US$ elsewhere (EUR/GBP
+  localisation is fine). This is a hard requirement for Q15.
+- **Positioning:** about half of Droppy's price. Present it as "a fair price for a polished
+  tool", never as "cheapest".
 
 ## 6. Success measures (from PRD §8)
 
 100 paid licences in 60 days, 8%+ trial-to-paid, under 5% refunds, under 1 crash per 1,000
-sessions. At ₹299 each, 100 licences is about ₹30k gross. That is a validation target, not a
+sessions. At ₹399 / $4.99, 100 licences is roughly US$450–500 (about ₹40k–44k) gross. That is a validation target, not a
 business. A US-priced tier or a later Pro tier is how this grows. That is Avra's call, later.

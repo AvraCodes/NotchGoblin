@@ -38,7 +38,7 @@ Avra's flavour (to be defined with him, **Q7**). Starting ideas:
 
 - A DMG download from our website (not the Mac App Store; see ADR-0004).
 - **72-hour free trial** with every feature unlocked and no payment details needed.
-- **299 one-time, lifetime licence** (currency: **Q1**; changed from 399 by Avra on 2026-12-05). Market and price context: `MARKET_AND_USERS.md`. It includes updates for the major
+- **One-time lifetime licence: ₹399 in India, US$4.99 elsewhere** (Q1, ADR-0007; decided by Avra on 2026-12-05). Market and price context: `MARKET_AND_USERS.md`. It includes updates for the major
   version (**Q6**: all future updates, or updates through v2?).
 - One key covers **N Macs** (**Q5**; Droppy allows 2).
 - After 72 hours without a key, the app stops working: the shelf and all modules are

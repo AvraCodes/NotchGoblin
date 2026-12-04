@@ -5,7 +5,7 @@
 - The scaffold is done: CLAUDE.md (rules), docs (PRD, MARKET_AND_USERS, ARCHITECTURE, PLAN,
   LICENSING, DESIGN, 6 ADRs, OPEN_QUESTIONS, STATUS), 17 agents, 7 project skills, PR
   template, .gitignore.
-- **Price is now 299 lifetime** (Avra, 2026-12-05). The currency is still Q1.
+- **Price: ₹399 in India, US$4.99 elsewhere, lifetime** (Avra, 2026-12-05; Q1 answered, ADR-0007).
 - The full team map (marketing, sales, CTO, backend, frontend, designers, animator,
   researchers) is in CLAUDE.md §5. Taste (`design-taste-frontend`) is installed user-level
   for the website; impeccable is vendored in `.claude/skills/`.
@@ -14,7 +14,7 @@
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. Ask Avra the blocking questions in `docs/OPEN_QUESTIONS.md`: **Q1 currency, Q3 licence
+2. Ask Avra the blocking questions in `docs/OPEN_QUESTIONS.md`: **Q3 licence
    server, Q4 macOS 26 + Apple Silicon only, Q7 flavour**. Use the CLAUDE.md §6 format,
    and ask several at once.
 3. Run the `plan-review` skill on PRD + ARCHITECTURE + IMPLEMENTATION_PLAN + LICENSING. All

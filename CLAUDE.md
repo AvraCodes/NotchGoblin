@@ -14,7 +14,7 @@ widgets. It is inspired by the feature set of getdroppy.app, but Avra designs hi
 name and personality: we copy no branding, art, copy or code from Droppy.
 
 Business model: download a DMG from our site, get a **72-hour free trial** with every
-feature unlocked, then pay **299 (currency: Q1)** for a **lifetime licence key**. Without a
+feature unlocked, then pay **₹399 in India, US$4.99 elsewhere** (Q1, ADR-0007) for a **lifetime licence key**. Without a
 valid key the app stops working after 72 hours.
 
 Full spec: `docs/00-vision/PRD.md`. Repo: https://github.com/AvraCodes/NotchGoblin (private).
@@ -155,7 +155,7 @@ sections to read, and "do not touch anything else".
 | `qa-engineer` | Test plans, unit/UI tests, manual test scripts, finding bugs | Tests only |
 | `security-reviewer` | Licensing threat model, crack resistance, secrets, privacy | No (review) |
 | `cto-reviewer` | Zoom-out: architecture, scope, debt, cost, risk | No (review) |
-| `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth 299? | No (review) |
+| `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth ₹399 / $4.99? | No (review) |
 | `design-critic` | Does every screen meet DESIGN.md and Apple HIG? Glass used right? | No (review) |
 | `product-designer` | Flows, every state, screen specs before the ui-engineer builds | Specs only |
 | `brand-designer` | Goblin personality, icon direction, palette, sounds, press kit | Briefs / SVG drafts |
