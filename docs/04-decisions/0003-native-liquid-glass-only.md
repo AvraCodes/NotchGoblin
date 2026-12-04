@@ -1,6 +1,6 @@
 # ADR-0003: Native Liquid Glass only, macOS 26+
 
-Status: Proposed (needs Q4)
+Status: Accepted (Q4: macOS 26+, Apple Silicon only; Avra, 2026-12-05)
 
 **Context:** Avra wants "the exact same look and feel, no recreation". Apple ships Liquid
 Glass as public API: SwiftUI `glassEffect`, `GlassEffectContainer`, glass button styles, and
