@@ -20,6 +20,8 @@ _Last updated: 2026-12-05_
 ## In progress
 - M0 #3: pillar folder skeleton, a README per pillar and `.env.example` (PR open). Next: #4
   `project.yml`.
+- Done 2026-12-05: adopted Avra's GitHub rules (`docs/06-process/GITHUB_RULES.md`): merge
+  commits only, up-to-date branches required. #17–#19 were squashed before this.
 - Done 2026-12-05: Dependabot #17 (setup-node v7.1.0) merged after Claude's review; Claude
   now owns CI/CD (CLAUDE.md §7).
 

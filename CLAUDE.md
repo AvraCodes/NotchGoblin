@@ -233,6 +233,12 @@ decision.
 
 ## 7. Git, commits, PRs (full rules: docs/06-process/WORKFLOW.md)
 
+Avra's rules for all his GitHub repos are in `docs/06-process/GITHUB_RULES.md` (from
+Project_Adrian). Follow them; where they differ, this file wins: here Claude owns CI/CD
+(below), the repo is private, and PR titles stay conventional (`type(scope): …`) with the
+milestone in the PR body and labels.
+
+
 - `main` always builds. Never commit directly to `main` (the initial scaffold was the one
   exception).
 - Make one branch per task: `feat/m1-notch-window`, `fix/hover-flicker`, `docs/adr-licensing`.
@@ -241,8 +247,10 @@ decision.
   (base = the PR below) instead of waiting. Never force-push a branch that has a PR.
 - **Merging (Avra, 2026-12-05):** Claude merges a PR once CI is green, the review agents
   have approved, every bot and agent comment has been evaluated (fixed, or answered with a
-  reason) and resolved, and Claude has reviewed the diff itself. Use a merge commit for
-  stacked PRs. Never enable auto-merge or bypass branch rules. Avra can always merge too.
+  reason) and resolved, and Claude has reviewed the diff itself. Always merge with a merge commit
+  (`gh pr merge N --merge`), never squash; the branch must be up to date with main
+  (ruleset). After each merge run `gh pr update-branch` on every other open PR.
+  Never enable auto-merge or bypass branch rules. Avra can always merge too.
 - **Reviews on every PR:** your own diff review, the review agents for risky PRs, and the
   GitHub bots (ADR-0008, WORKFLOW §5): CI (`ci-ok`), area/size labels, two free AI reviewers
   on GitHub Models, CodeRabbit (`@coderabbitai review`; free-tier limit), GitHub Copilot

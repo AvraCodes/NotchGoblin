@@ -67,7 +67,9 @@ spike, bug (`.github/ISSUE_TEMPLATE/`).
 
 **Main ruleset** ("main: require ci-ok", id 28784590, active since 2026-12-05): changes reach
 main only by PR; `ci-ok` must pass; every review thread must be resolved; no deleting or
-force-pushing main. Approvals are not required (solo founder). GitHub's dependency-review action is not used: it needs Advanced Security (paid)
+force-pushing main. Branches must be up to date with main before merging (Avra's GitHub
+rules, `GITHUB_RULES.md` §6). Approvals are not required (solo founder). Merges use merge
+commits, never squash. GitHub's dependency-review action is not used: it needs Advanced Security (paid)
 on a private repo. Watch the free Actions minutes (Settings › Billing); if the macOS job
 eats too many, run it only on PRs into main.
 
