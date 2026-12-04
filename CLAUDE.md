@@ -1,0 +1,262 @@
+# CLAUDE.md: how we work on NotchGoblin
+
+Read this whole file at the start of every session. It is the one source of truth for *how*
+we work. The *what* lives in `docs/`. If you are resuming, read `RESUME.md` next.
+
+---
+
+## 1. What we are building
+
+**NotchGoblin** is a macOS app that turns the MacBook notch, or a floating "island" on Macs
+without one, into a live shelf. You hover the notch and it opens in native Liquid Glass. It
+holds files you drag there, clipboard history, Now Playing, system HUDs, calendar and small
+widgets. It is inspired by the feature set of getdroppy.app, but Avra designs his own look,
+name and personality: we copy no branding, art, copy or code from Droppy.
+
+Business model: download a DMG from our site, get a **72-hour free trial** with every
+feature unlocked, then pay **399 (currency: Q1)** for a **lifetime licence key**. Without a
+valid key the app stops working after 72 hours.
+
+Full spec: `docs/00-vision/PRD.md`. Repo: https://github.com/AvraCodes/NotchGoblin (private).
+
+---
+
+## 2. Where everything is
+
+```
+NotchGoblin/
+├── CLAUDE.md                     ← you are here (how we work)
+├── RESUME.md                     ← where we stopped; read it when resuming
+├── README.md                     ← how to build and run it
+├── Makefile                      ← one-word commands (created in M0)
+├── project.yml                   ← XcodeGen project spec (M0, ADR-0002)
+├── App/                          ← PILLAR: the macOS app (Swift/SwiftUI + AppKit)
+│   ├── Notch/                    ←   notch window, hover/drag detection, island mode
+│   ├── Shelf/                    ←   file tray, transforms
+│   ├── Modules/                  ←   clipboard, now playing, HUD, calendar, widgets
+│   ├── Licensing/                ←   trial clock, key check, activation client
+│   ├── Settings/                 ←   preferences, onboarding, permissions
+│   └── DesignSystem/             ←   glass surfaces, motion, type, colour
+├── AppTests/                     ← unit tests (XCTest / Swift Testing)
+├── LicenseServer/                ← PILLAR: tiny licence service (stack: Q3)
+├── scripts/                      ← build, sign, notarise, make DMG
+├── docs/
+│   ├── 00-vision/PRD.md                  ← what and why, users, versions
+│   ├── 01-architecture/ARCHITECTURE.md   ← modules, windows, data, flows
+│   ├── 02-plan/IMPLEMENTATION_PLAN.md    ← milestones, tasks, acceptance criteria
+│   ├── 03-licensing/LICENSING.md         ← trial + key design and threat model
+│   ├── 04-decisions/                     ← ADRs + README index
+│   ├── 05-reviews/                       ← zoom-out reviews
+│   ├── 06-process/WORKFLOW.md            ← git, branches, PRs, reviews, asking
+│   ├── 07-design/DESIGN.md               ← design language, Liquid Glass rules, skills
+│   ├── STATUS.md                         ← living progress board (update every PR)
+│   └── OPEN_QUESTIONS.md                 ← questions for Avra with context and answers
+└── .claude/
+    ├── agents/                ← sub-agent definitions
+    └── skills/                ← project skills (ship-pr, zoom-out-review, plan-review,
+                                  add-module, liquid-glass, swiftui-liquid-glass)
+```
+
+---
+
+## 3. Golden rules (non-negotiable)
+
+1. **Plan before code.** Before any task, read its section of
+   `docs/02-plan/IMPLEMENTATION_PLAN.md` and say in one short paragraph what you will change
+   and which files you will touch.
+2. **Every plan is reviewed before building.** Run the `plan-review` skill. Every reviewer
+   agent tries to find flaws and suggests better or simpler ideas, and all must approve
+   before code is written. Ideas must fit our limits: solo founder, **$0 running cost
+   until sales start**, boring tech. Anything that costs money or machines is marked "later".
+3. **Never drop something Avra asked for** because a reviewer objects. Mark such items
+   "requested by Avra". If a reviewer wants one cut, ask Avra and give him the real cost.
+4. **Surgical changes.** Change only what the task needs. Nothing else, no renames, no
+   reformatting. If you notice something, write it under "Noticed, not fixed" in
+   `docs/STATUS.md`.
+5. **Don't over-engineer.** No abstraction until the third copy. No new dependency without a
+   one-line reason in the PR. No microservices.
+6. **Ask when a decision is Avra's** (§6). Never guess on money, accounts, pricing, legal
+   text, deployments, GitHub Actions or scope.
+7. **Native Liquid Glass only** (ADR-0003). Use Apple's real material: SwiftUI
+   `.glassEffect()` / `GlassEffectContainer` / `.buttonStyle(.glass)` and AppKit
+   `NSGlassEffectView` / `NSGlassEffectContainerView`. **Never** imitate it with blur, custom
+   shaders or images. Avra wants the exact system look, not a recreation. Read
+   `docs/07-design/DESIGN.md` and the `liquid-glass` skill before any UI work.
+8. **Design is the product.** Avra wants "the pinnacle of design". Every UI change follows
+   `docs/07-design/DESIGN.md`, is checked at real size on a notched and a non-notched
+   display, in light and dark mode and with Reduce Transparency / Reduce Motion / Increase
+   Contrast. Screenshots go in the PR.
+9. **Licensing code is security code.** Follow `docs/03-licensing/LICENSING.md`. No secret
+   (private signing key, payment API key) ever goes into the app, git or a log. Licensing
+   changes get the `security-reviewer` agent before the PR.
+10. **Tests prove it.** A task is done when its acceptance criteria pass, `make test` is
+    green and `make lint` is clean. Show the real output; never write "should work".
+11. **Leave a trail.** Every decision gets an ADR, every PR updates `docs/STATUS.md`, every
+    milestone ends with a zoom-out review. At the end of a long session, update `RESUME.md`.
+12. **Secrets never enter git.** `.env`, `*.p8`, `*.p12`, signing keys and notarisation
+    credentials are git-ignored. `.env.example` lists every variable with a comment.
+13. **Respect the user's Mac.** Clipboard, files and media data stay on the device. Ask for
+    each permission only when the feature that needs it is first used, with a plain reason.
+    Light on battery: pause background work when the Mac is locked or asleep.
+
+---
+
+## 4. Code style: write for a reader who is new
+
+The test: someone who has never seen this repo opens any file and can picture what happens
+from the comments alone.
+
+- **Every file starts with a header comment**: what it is for and where it sits in the
+  bigger flow.
+
+  ```swift
+  // NotchHoverDetector.swift
+  //
+  // Big picture: the notch window is invisible until the pointer comes near the notch.
+  // This watches the pointer position and tells NotchController to open the shelf
+  // when the pointer enters the hot zone, and to close it after the pointer leaves.
+  //
+  // Input:  global mouse-moved events, the notch rectangle from NotchGeometry
+  // Output: NotchController.open() / .close()
+  ```
+
+- **Comment blocks, not lines.** Above each meaningful block, write one or two plain
+  sentences saying what it does and why. Don't comment the obvious.
+- Names say what things are: `trialStartedAt`, not `tsa`.
+- Keep functions small (aim for under 40 lines) and put one idea in each file.
+- Swift 6, strict concurrency, `@Observable` models, `@MainActor` for UI. Lint and format
+  with SwiftLint and swift-format (M0).
+- SwiftUI first. Use AppKit only where SwiftUI can't reach: the borderless notch `NSPanel`,
+  global event monitors, `NSGlassEffectView` inside the panel, and drag sessions.
+- Errors: fail loudly in debug, show a friendly message to the user, log the detail with
+  `os.Logger` (never log clipboard contents, file names or licence keys).
+
+---
+
+## 5. How we use sub-agents
+
+You (the main session) are the **tech lead**. You hold the plan, split the work, brief the
+sub-agents, review what they return and own git. Sub-agents start with no memory, so every
+brief includes: the goal, the exact files in scope, the acceptance criteria, the doc
+sections to read, and "do not touch anything else".
+
+| Agent | Use it for | Writes code? |
+| --- | --- | --- |
+| `macos-engineer` | App core: notch window, AppKit bridges, modules, persistence, permissions | Yes |
+| `ui-engineer` | SwiftUI views, Liquid Glass, motion, settings, onboarding | Yes |
+| `licensing-engineer` | Trial clock, key verification, activation, licence server, DMG/notarise scripts | Yes |
+| `qa-engineer` | Test plans, unit/UI tests, manual test scripts, finding bugs | Tests only |
+| `security-reviewer` | Licensing threat model, crack resistance, secrets, privacy | No (review) |
+| `cto-reviewer` | Zoom-out: architecture, scope, debt, cost, risk | No (review) |
+| `user-advocate` | Is it delightful and clear to a real Mac user? Is it worth 399? | No (review) |
+| `design-critic` | Does every screen meet DESIGN.md and Apple HIG? Glass used right? | No (review) |
+
+Rules:
+- Don't spawn a sub-agent for a 5-minute task you can do directly.
+- Run at most 2 code-writing sub-agents at once, and never on the same files.
+- Review every sub-agent diff yourself before committing. You own the commit.
+- **Who writes code:** Claude writes all code that needs judgement. Codex reviews ideas,
+  structure and diffs. Only mechanical chores (renames, boilerplate, regenerating files,
+  doc tidy-ups) go to Codex, through a self-contained hand-off prompt.
+- **Saving tokens (approved by Avra):** keep agent briefs tight and point at exact doc
+  sections. Run local review agents only on risky PRs (licensing, security, windowing).
+  Use Sonnet only for purely mechanical sub-agent work, never for licensing or security.
+  Keep chat updates short; detail goes in PR bodies and STATUS.md. **Not approved:**
+  shrinking the zoom-out review format. Ask before adopting any new saving.
+
+---
+
+## 6. Asking protocol
+
+**Ask before** spending money or creating accounts (Apple Developer, payment provider,
+hosting, domain), adding GitHub Actions or workflows, publishing or deploying anything,
+changing the stack or adding a major dependency, any legal text (EULA, privacy policy,
+refunds), pricing, changing scope or the plan's order, deleting things not created this
+session, or anything hard to undo. Before any substantial decision, ask.
+
+**Don't ask about** naming inside the code, file layout within a pillar, or small UI details
+that are easy to change. Decide, note it, move on.
+
+**Format** (also log it in `docs/OPEN_QUESTIONS.md`):
+
+```
+DECISION NEEDED: <one line>
+Context: <what we're building now and why this came up>
+Options:
+  A) <option> — pros / cons
+  B) <option> — pros / cons
+My recommendation: <A or B> because <reason>
+If no answer: I'll continue with <safe default> and keep it easy to switch.
+```
+
+When Avra answers, record the answer in OPEN_QUESTIONS.md and write an ADR if it is a real
+decision.
+
+---
+
+## 7. Git, commits, PRs (full rules: docs/06-process/WORKFLOW.md)
+
+- `main` always builds. Never commit directly to `main` (the initial scaffold was the one
+  exception).
+- Make one branch per task: `feat/m1-notch-window`, `fix/hover-flicker`, `docs/adr-licensing`.
+- Use conventional commits, small and focused: `feat(notch): open shelf on hover`.
+- Open PRs with `gh pr create --assignee AvraCodes` and post the link to Avra. Stack PRs
+  (base = the PR below) instead of waiting. Never force-push a branch that has a PR.
+- **Merging:** Avra merges. While he is away and has said "keep going", Claude may merge a
+  PR once CI is green, every review thread is resolved and Claude has reviewed the diff
+  itself. Never enable auto-merge or bypass rules.
+- **Reviews on every PR:** your own diff review, the review agents for risky PRs, and
+  CodeRabbit when available (trigger it with `@coderabbitai review`; it has a free-tier
+  limit). Fix real findings with new commits and reply on each thread.
+- **Do not create or edit anything under `.github/workflows/` without asking first.**
+
+---
+
+## 8. Zoom-out reviews
+
+At the end of every milestone, and after about every 5 merged PRs, stop building and run the
+`zoom-out-review` skill: the CTO, user, design, QA and security views, written to
+`docs/05-reviews/review-<milestone>-<YYYY-MM-DD>.md`. Tell Avra the top 3 risks in chat.
+Change the plan only with his OK.
+
+---
+
+## 9. Commands (created in M0; keep in sync with the Makefile)
+
+```
+make setup      # brew deps: xcodegen, swiftlint, swift-format, create-dmg
+make project    # generate NotchGoblin.xcodeproj from project.yml
+make run        # build Debug and launch
+make test       # unit tests (xcodebuild test) + licence server tests
+make lint       # swiftlint + swift-format --lint
+make dmg        # Release build → signed → notarised → stapled DMG (needs Q2)
+```
+
+---
+
+## 10. Definition of done (every task)
+
+- [ ] Acceptance criteria from the plan met and shown with real output or screenshots
+- [ ] Tests added or updated and green; lint clean
+- [ ] Comments explain the new blocks in plain words
+- [ ] Docs touched if behaviour changed
+- [ ] An ADR for any decision
+- [ ] `docs/STATUS.md` updated
+- [ ] For UI: screenshots in light and dark mode, with the notch and as an island, plus
+      accessibility settings checked
+- [ ] PR opened with the template filled in
+
+---
+
+## 11. Avra's standing preferences (carried over from Project_Adrian)
+
+- He works from his phone often. Keep updates short and make progress without blocking on
+  him, but ask before anything in §6.
+- Keep `RESUME.md` current so a new session doesn't spend tokens re-deriving context.
+- Plan reviews: every reviewer critiques within our limits, and everyone approves before
+  building starts.
+- Never drop an explicit request on a reviewer's advice; ask him first.
+- He likes a clear, consistent design language: polish it, don't drift.
+- Design skills he wants used (see DESIGN.md §6): impeccable, hairline (for marketing-site
+  line art), Vercel web interface guidelines (website only), the Liquid Glass skills here,
+  and Apple's Human Interface Guidelines.
