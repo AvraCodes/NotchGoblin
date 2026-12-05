@@ -19,8 +19,9 @@ _Last updated: 2026-12-05_
 
 ## In progress
 - M0 #4 + #5 merged (#22). M0 #6: test seams `Clock`, `SecureStore`, `ScreenProvider`,
-  `SessionState` + `AppEnvironment` wiring, fakes and 9 tests (PR open). Next: #7
-  NotchGeometry.
+  `SessionState` + `AppEnvironment` wiring, fakes and 9 tests (PR #24). M0 #7: `NotchGeometry` pure
+  function + 7 tests, including a fixture measured on Avra's 13.6" MacBook Air (stacked PR).
+  Next: spike S1 (#9).
 - Done 2026-12-05: repo made public by Avra. Turned on secret scanning + push protection,
   Dependabot alerts and security fixes, CodeQL default setup; added the `dependency-review`
   CI job. History scanned: no secrets or private emails.
