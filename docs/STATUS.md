@@ -18,8 +18,9 @@ _Last updated: 2026-12-05_
 - Market and users research: `docs/00-vision/MARKET_AND_USERS.md`. Price set: ₹399 India / US$4.99 elsewhere, lifetime (Q1 answered, ADR-0007).
 
 ## In progress
-- M0 #3: pillar folder skeleton, a README per pillar and `.env.example` (PR open). Next: #4
-  `project.yml`.
+- M0 #4 + #5 (one PR): `project.yml`, agent app entry, entitlements, Makefile, SwiftLint
+  with the no-imitated-glass rule, swift-format. Built and tested by CI's macOS job: this Mac
+  has no Xcode yet (Blockers).
 - Done 2026-12-05: repo made public by Avra. Turned on secret scanning + push protection,
   Dependabot alerts and security fixes, CodeQL default setup; added the `dependency-review`
   CI job. History scanned: no secrets or private emails.
@@ -36,7 +37,11 @@ _Last updated: 2026-12-05_
    Q5, Q14, Q15, Q18 before M5; Q2 before M6; Q17, Q26, Q29, Q30 before the growth track.
 
 ## Blockers
-- None. CodeRabbit is enabled (Q31 yes) and the main ruleset requires `ci-ok`. Copilot
+- **Xcode is not installed on Avra's Mac** (only Command Line Tools), so nothing can be built
+  or run locally; `brew install xcodegen swiftlint` also needs it. Avra: install Xcode from
+  the App Store, open it once, sign in with your Apple ID (Settings › Accounts) for the free
+  Personal Team. Until then CI's macOS job is the build check.
+- CodeRabbit is enabled (Q31 yes) and the main ruleset requires `ci-ok`. Copilot
   review is still out of quota; we don't block on it.
 
 ## Noticed, not fixed
