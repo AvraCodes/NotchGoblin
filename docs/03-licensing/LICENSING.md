@@ -14,7 +14,8 @@ impossible to crack, and the big commercial apps get cracked too. So our goals a
 2. **Forged keys are impossible:** keys are signed with a private key that never leaves our
    server, so nobody can build a key generator.
 3. **Shared or leaked keys get caught and revoked** through activation limits.
-4. **A crack goes stale:** each version moves its checks around. (Gating updates gives no
+4. **A crack goes stale (a little):** each version moves its checks around. The source is
+   public (ADR-0009), so this is cheap friction, not protection. (Gating updates gives no
    protection, because the DMG is a free download, so updates stay public.)
 5. **Paying users are never punished:** the app works offline for a long time and never
    locks someone out because our server is down. Honest trial users are not punished
@@ -47,6 +48,9 @@ highWater) -> TrialState`, tested row by row against this decision table:
 
 - **The device hash** is SHA-256 of (the hardware UUID + a per-app salt). The raw UUID never
   leaves the Mac. The app recomputes the hash and compares it with every token it gets.
+  The salt is in the public source, so it is not a secret: anyone who knows a Mac's
+  hardware UUID can compute its device hash. The hash only ties a token to a Mac; it is
+  never treated as proof of anything.
 - **Notices:** the user gets a quiet in-shelf notice at 24h and 2h before the end. At hour
   72 the shelf shows the locked state. Onboarding says plainly: "We check in once to start
   your trial. We send an anonymous device ID, never your files or clipboard."
@@ -68,6 +72,11 @@ highWater) -> TrialState`, tested row by row against this decision table:
   as a parameter: tests pass a test key pair, and only the app's startup code passes the
   real one. The real public keys (the current one and the next one, for rotation) appear in
   several places in the binary, split up and checked separately.
+- **Test key isolation (the repo is public, ADR-0009):** the test key pair's private half is
+  effectively public, so anyone can mint tokens with it. Its tokens carry their own `kid`
+  (`test-1`). The test public key lives only in `AppTests/`, the server tests and
+  `fixtures/`, never under `App/`. The Release verifier accepts only production `kid`s, and
+  CI fails if the test public key appears under `App/`.
 - **Refresh and refunds:**
   - Under 14 days old: refresh daily, tokens expire after 14 days. This covers the 7-day
     refund window, so a refunded key stops working within about a day of going online.
@@ -99,12 +108,15 @@ highWater) -> TrialState`, tested row by row against this decision table:
   environment variable or plist flag), so dev builds don't lock themselves out.
 - **Several separate checks:** the licence state is checked in more than one place (the
   shelf opening, module loading, a timer), with no single `isLicensed` bool to flip. The
-  places change between releases.
+  places change between releases, which is friction only: the public commit history shows
+  where they moved.
 - **Updates are public** (Sparkle 2, EdDSA-signed appcast). Gating them would protect
   nothing.
 - **No secrets in the app.** Only the *public* verification keys ship. The Ed25519 signing
   key is a Worker secret, with an offline backup: losing it would break every token. The
   Sparkle EdDSA key lives in Avra's Keychain with an offline backup, never in CI or git.
+- **The source is public** (ADR-0009). Nothing here depends on hidden code: anyone can
+  read the checks, and only the signing key (never in git) makes a token valid.
 - We do **not** use heavy obfuscation or anti-debugging tricks. They cause crashes, false
   alarms from antivirus tools and App Review-style problems, while giving little real
   protection.
@@ -151,7 +163,8 @@ key ($0, no email code). Our own emailed `/recover` is **later**: it needs an em
 provider account.
 
 **Secrets:** `SIGNING_KEY`, `WEBHOOK_SECRET` and `HASH_PEPPER` are Worker secrets. Locally
-they live in `.dev.vars` (git-ignored); `.env.example` lists them. Tests generate their own
+they live in `.dev.vars` (git-ignored); `.env.example` lists them. They are set only with
+`wrangler secret put`, never under `[vars]` in `wrangler.toml` (that file is public). Tests generate their own
 keys at run time. Server tests use vitest with `@cloudflare/vitest-pool-workers` and the
 D1 migrations. Signed-token fixtures in `fixtures/tokens/` are checked by both the Swift
 and the server tests.
@@ -168,6 +181,7 @@ and the server tests.
 | Key generator | Ed25519 signatures; only the server has the signing key | None |
 | Forged webhook ("free key") | HMAC over the raw body, timestamp check, idempotent events | None |
 | Trial token used as a licence | `typ` + `kid` checked on every token | None |
+| Token signed with the public test key | Test `kid` (`test-1`) rejected by Release builds; test public key never under `App/` (CI grep) | None |
 | Share a key | Seat limit, activation list, moves capped at 3 per 30 days, revocation | Medium |
 | Back up the token, move the licence, restore the token | Device-bound tokens, refresh, move cap | Low |
 | Copy the token to another Mac | Token bound to the device hash | Low |

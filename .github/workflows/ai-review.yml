@@ -9,7 +9,7 @@
 # These checks are advisory, not required: Avra reads them and decides. CodeRabbit also
 # reviews PRs into main (.coderabbit.yaml).
 #
-# Safety (the PR under review is treated as untrusted, even in this private repo):
+# Safety (the PR under review is treated as untrusted, especially in this public repo):
 # - The persona, the golden rules and the review script come from the TARGET branch, so a
 #   PR can't rewrite its own reviewer.
 # - The model gets no tools; the script only posts the model's text as a comment.

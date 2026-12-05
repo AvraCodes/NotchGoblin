@@ -18,7 +18,7 @@ Business model: download a DMG from our site, get a **72-hour free trial** with 
 feature unlocked, then pay **₹399 in India, US$4.99 elsewhere** (Q1, ADR-0007) for a **lifetime licence key**. Without a
 valid key the app stops working after 72 hours.
 
-Full spec: `docs/00-vision/PRD.md`. Repo: https://github.com/AvraCodes/NotchGoblin (private).
+Full spec: `docs/00-vision/PRD.md`. Repo: https://github.com/AvraCodes/NotchGoblin (public since 2026-12-05).
 
 ---
 
@@ -235,7 +235,7 @@ decision.
 
 Avra's rules for all his GitHub repos are in `docs/06-process/GITHUB_RULES.md` (from
 Project_Adrian). Follow them; where they differ, this file wins: here Claude owns CI/CD
-(below), the repo is private, and PR titles stay conventional (`type(scope): …`) with the
+(below), and PR titles stay conventional (`type(scope): …`) with the
 milestone in the PR body and labels.
 
 

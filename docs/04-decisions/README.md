@@ -13,3 +13,4 @@ Consequences. Status is Proposed, Accepted or Superseded.
 | [0006](0006-team-agents-and-design-skills.md) | Full virtual team of agents; where design skills live | Accepted |
 | [0007](0007-pricing.md) | ₹399 India / US$4.99 elsewhere, lifetime | Accepted |
 | [0008](0008-github-bots-and-delegated-reviews.md) | GitHub bots + labels like Adrian; delegated sprint code reviews | Accepted |
+| [0009](0009-public-repo.md) | The repo is public; free security features on | Accepted |
