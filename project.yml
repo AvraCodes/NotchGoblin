@@ -1,0 +1,86 @@
+# project.yml: the one source of truth for the Xcode project (ADR-0002).
+#
+# Big picture: `make project` runs XcodeGen on this file and writes NotchGoblin.xcodeproj,
+# which is git-ignored. Change build settings here, never in Xcode, or the change is lost
+# the next time the project is generated.
+#
+# The app is an agent app (no Dock icon, LSUIElement) for macOS 26+ on Apple Silicon only,
+# signed with the hardened runtime. Debug builds sign with Avra's free Personal Team, so
+# permission grants (Accessibility, Apple Events) survive rebuilds. Release signing with
+# Developer ID comes with Q2.
+
+name: NotchGoblin
+
+options:
+  bundleIdPrefix: com.avracodes
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: arm64
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set DEVELOPMENT_TEAM in your shell (see .env.example); empty means "sign to run locally".
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+
+targets:
+  NotchGoblin:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - "**/README.md"
+    entitlements:
+      path: App/NotchGoblin.entitlements
+      properties:
+        # Lets the app ask Music and Spotify what is playing (Now Playing, spike S3). The
+        # user is asked the first time, with the reason from NSAppleEventsUsageDescription.
+        com.apple.security.automation.apple-events: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: NotchGoblin
+        LSUIElement: true
+        LSMinimumSystemVersion: "26.0"
+        NSAppleEventsUsageDescription: >-
+          NotchGoblin shows what is playing in Music and Spotify in the notch.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.avracodes.NotchGoblin
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+  NotchGoblinTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+        excludes:
+          - "**/README.md"
+    dependencies:
+      - target: NotchGoblin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.avracodes.NotchGoblinTests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/NotchGoblin.app/Contents/MacOS/NotchGoblin
+
+schemes:
+  NotchGoblin:
+    build:
+      targets:
+        NotchGoblin: all
+        NotchGoblinTests: [test]
+    test:
+      targets:
+        - NotchGoblinTests

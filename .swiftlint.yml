@@ -1,0 +1,35 @@
+# .swiftlint.yml: lint rules for the Swift app (#5).
+#
+# Big picture: `make lint` runs SwiftLint with this file and swift-format in lint mode. The
+# custom rule below enforces ADR-0003: NotchGoblin uses Apple's real Liquid Glass only, so
+# anything that imitates it (blur, materials, NSVisualEffectView) fails the build.
+
+included:
+  - App
+  - AppTests
+excluded:
+  - build
+
+# Formatting is swift-format's job; these overlap with it.
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+
+line_length:
+  warning: 110
+  error: 140
+
+function_body_length:
+  warning: 40
+  error: 80
+
+custom_rules:
+  no_imitated_glass:
+    name: "No imitated glass (ADR-0003)"
+    regex: '(\.blur\(|\bMaterial\b|\.ultraThinMaterial|\.thinMaterial|\.regularMaterial|\.thickMaterial|NSVisualEffectView)'
+    match_kinds:
+      - identifier
+      - typeidentifier
+      - keyword
+    message: "Use native Liquid Glass (.glassEffect, GlassEffectContainer, NSGlassEffectView). Never imitate it."
+    severity: error
