@@ -1,9 +1,14 @@
 # Makefile: one-word commands (CLAUDE.md §9). Each target says what it does.
 
 # With no DEVELOPMENT_TEAM (CI, or a Mac not signed in to Xcode), sign "to run locally"
-# (ad hoc) so the build still works. With Avra's Personal Team set, Xcode signs normally and
-# permission grants survive rebuilds.
-SIGNING := $(if $(DEVELOPMENT_TEAM),,CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=)
+# (ad hoc) so the build still works. With Avra's Personal Team set, Xcode signs normally
+# (creating the free development certificate the first time) and permission grants survive
+# rebuilds.
+# A local .env (git-ignored) may set DEVELOPMENT_TEAM, so you don't type it every time.
+-include .env
+export DEVELOPMENT_TEAM
+
+SIGNING := $(if $(DEVELOPMENT_TEAM),-allowProvisioningUpdates,CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=)
 
 .PHONY: setup project build run test test-integration lint format clean
 
