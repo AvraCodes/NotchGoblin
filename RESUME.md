@@ -8,7 +8,12 @@ _Last updated: 2026-12-05_
   - round 2: CTO, tech lead, security, design;
   - round 3: one combined check.
 
-  The record is in `docs/05-reviews/plan-review-2026-12-05.md`. No app code yet.
+  The record is in `docs/05-reviews/plan-review-2026-12-05.md`.
+- **M0 so far:** #3 folders, #4+#5 XcodeGen project / Makefile / lint (no-imitated-glass
+  rule proven), #6 test seams + `AppEnvironment`, #7 `NotchGeometry` (16 tests, one fixture
+  measured on Avra's 13.6" MacBook Air M2). Left: #8 token fixtures, spikes S1–S7 (#9–#15).
+- **Repo is public** (ADR-0009): secret scanning, CodeQL, dependency-review on. Merge
+  commits only, branches must be up to date (`docs/06-process/GITHUB_RULES.md`).
 - **Decided by Avra:**
   - Price: ₹399 India / US$4.99 elsewhere, lifetime (ADR-0007).
   - 72h trial, 7-day refunds.
@@ -25,18 +30,18 @@ _Last updated: 2026-12-05_
   - M0 has 13 issues, #3–#15.
   - CI ported from Project_Adrian: `ci-ok`, labels, conventions, AI review, Dependabot,
     CodeRabbit config.
-- **Merged:** #1 (plan, docs), #2 (CI and bots), #16 (Avra's Project_Adrian rules, now in
-  CLAUDE.md and DESIGN.md §6a; the source is `docs/06-process/HANDOVER_FROM_ADRIAN.md`).
+- **Merged:** #1, #2, #16–#22, #24, #25.
 
 ## Do next, in order
 1. Read CLAUDE.md fully.
-2. CodeRabbit is enabled, Q31 is yes, and the main ruleset (requires `ci-ok`, resolved
-   threads) is live. Claude owns CI/CD (CLAUDE.md §7).
-3. Start M0 with issue #3 (folder skeleton). Follow the M0 table in IMPLEMENTATION_PLAN:
-   one branch and one PR per issue, `Closes #n`, milestone and labels set.
-4. Before the spikes (#9–#15), ask Avra Q27: which Macs and displays he can test on.
-5. At the end of M0: zoom-out review, then the `review-handoff` prompt for Avra's external
-   code review, then a demo for Avra.
+2. A zoom-out review is due (8 PRs merged since the plan review). Run it after S1, which is
+   the first real windowing result.
+3. #8 (fixtures, licensing-engineer, follow the test-key rules in LICENSING.md §3), then S1
+   (#9) → S2 (#10, can stop the project). S3/S4 in parallel. Then S5, S6, S7.
+4. Local build: Xcode 27.2 is installed. `make run DEVELOPMENT_TEAM=` builds ad hoc until
+   Avra signs Xcode back in to his Apple ID (STATUS Blockers); then `make run` uses the
+   Personal Team from the git-ignored `.env`.
+5. End of M0: zoom-out review, `review-handoff` prompt, demo for Avra.
 
 ## Things to remember
 - Save credits: use agents only where they add real quality. In review rounds 2+, send
@@ -49,5 +54,9 @@ _Last updated: 2026-12-05_
   SHA). Copilot review is out of quota; don't block on it.
 - The "not hackable" honesty note is in LICENSING.md §1. Walk Avra through LICENSING v0.2
   before M5.
+- Test hardware: a 13.6" MacBook Air M2 with a notch (measured). Island mode is tested with
+  `forceIsland`. Q27 is still open for an external display.
+- After `make project`, new Swift files are picked up; running xcodebuild without it misses
+  them.
 - The highest-risk spike is S2 (#10): native glass in a non-key panel may look foggy. If it
   fails, stop and ask Avra. We never imitate the glass.
