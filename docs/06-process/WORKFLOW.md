@@ -57,7 +57,7 @@ All bots are **advisory**: they comment and label, they never merge. Only `ci-ok
 | CI | `.github/workflows/ci.yml` (ported from Adrian) | `changes` finds touched pillars; `app` = `make lint` + `make test` on macOS (only when App/project files change); `server` = typecheck + vitest; `website` = build; `conventions` = conventional commits, STATUS.md touched (or `skip-status`), no secret/signing files, no imitated glass (`.github/scripts/check-conventions.sh`); `ci-ok` = the one check to require | Linux jobs: seconds. macOS job: 10x minutes, so it runs only when app files change |
 | GitHub Copilot review | requested on each PR (`gh pr edit N --add-reviewer @copilot`) | A second AI code review | Needs a Copilot plan with code review; skipped quietly if not available |
 | AI review | `.github/workflows/ai-review.yml` + `.github/scripts/ai_review.py` | Two reviewers (the `cto-reviewer` and `qa-engineer` personas) on GitHub Models, one comment each | Free (GitHub Models free tier) |
-| CodeRabbit | `.coderabbit.yaml` (the app must be installed on the repo) | Summary + review on PRs into main; re-review with `@coderabbitai review`. Skips bot PRs (Dependabot): Claude reviews those itself | Free tier; full reviews on private repos may need a paid plan: ask Avra before paying |
+| CodeRabbit | `.coderabbit.yaml` (the app must be installed on the repo) | Summary + review on PRs into main; re-review with `@coderabbitai review`. Skips bot PRs (Dependabot): Claude reviews those itself | Free tier, rate-limited; ask Avra before paying |
 | Dependabot | `.github/dependabot.yml` | Monthly grouped update PRs (Actions now; Swift/npm when those folders exist) | Free |
 
 Labels: `area/*` (one per pillar), `size/XS…XL` (L and XL mean "consider splitting"),
@@ -69,8 +69,9 @@ spike, bug (`.github/ISSUE_TEMPLATE/`).
 main only by PR; `ci-ok` must pass; every review thread must be resolved; no deleting or
 force-pushing main. Branches must be up to date with main before merging (Avra's GitHub
 rules, `GITHUB_RULES.md` §6). Approvals are not required (solo founder). Merges use merge
-commits, never squash. GitHub's dependency-review action is not used: it needs Advanced Security (paid)
-on a private repo. Watch the free Actions minutes (Settings › Billing); if the macOS job
+commits, never squash. The repo is public (Avra, 2026-12-05), so these are on for free: the `dependency-review` CI
+job, CodeQL default setup, secret scanning with push protection, and Dependabot alerts and
+security fixes. Watch the free Actions minutes (Settings › Billing); if the macOS job
 eats too many, run it only on PRs into main.
 
 ## 5a. Code review after each sprint (delegated by Avra)

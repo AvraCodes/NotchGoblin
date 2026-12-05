@@ -20,6 +20,9 @@ _Last updated: 2026-12-05_
 ## In progress
 - M0 #3: pillar folder skeleton, a README per pillar and `.env.example` (PR open). Next: #4
   `project.yml`.
+- Done 2026-12-05: repo made public by Avra. Turned on secret scanning + push protection,
+  Dependabot alerts and security fixes, CodeQL default setup; added the `dependency-review`
+  CI job. History scanned: no secrets or private emails.
 - Done 2026-12-05: adopted Avra's GitHub rules (`docs/06-process/GITHUB_RULES.md`): merge
   commits only, up-to-date branches required. #17–#19 were squashed before this.
 - Done 2026-12-05: Dependabot #17 (setup-node v7.1.0) merged after Claude's review; Claude

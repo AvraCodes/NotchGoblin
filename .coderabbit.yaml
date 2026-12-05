@@ -3,7 +3,7 @@
 # CodeRabbit: an AI reviewer that comments on pull requests.
 #
 # Big picture: CodeRabbit reviews PRs that target main, once when opened. Its free reviews
-# are limited (and fuller reviews on private repos may need a paid plan: check before
+# are limited (the repo is public; if fuller reviews ever need a paid plan, check before
 # relying on it), so re-reviews are on request ("@coderabbitai review"). Our own two AI
 # reviewers (ai-review.yml, free via GitHub Models) review every PR. Reviews are advisory:
 # they never block a merge. Avra merges by hand.

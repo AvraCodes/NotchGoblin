@@ -5,13 +5,14 @@
 #   changes      (Linux, seconds) works out which pillars exist and which ones this PR touched
 #   app          (macOS) make lint + make test for the Swift app: only when App/, AppTests/,
 #                project.yml, the Makefile or lint config changed, because macOS runners use
-#                10x the free minutes on a private repo
+#                macOS runners are the slowest and most limited, even on a public repo
 #   server       (Linux) typecheck + vitest for LicenseServer/ (Cloudflare Worker)
 #   website      (Linux) build for Website/
 #   conventions  (Linux) commit messages, STATUS.md updated, no secrets, no imitated glass
+#   dependency-review (Linux) no new dependency with a known high-severity vulnerability
 # A job whose pillar doesn't exist yet reports green with a note instead of never arriving, so
-# early docs-only PRs aren't blocked. GitHub's dependency-review action is not used: on a
-# private repo it needs GitHub Advanced Security (paid).
+# early docs-only PRs aren't blocked. The repo is public (Avra, 2026-12-05), so
+# dependency-review, CodeQL and secret scanning are free.
 
 name: CI
 
@@ -155,11 +156,25 @@ jobs:
           fi
           bash "$script"
 
+  # Blocks a PR that adds a dependency with a known high-severity vulnerability. Free on a
+  # public repo. Read-only: it only compares the PR's manifests with the base branch.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
   # One check to require in branch rules: green when every job above passed or was skipped
   # because its pillar was untouched.
   ci-ok:
     if: always()
-    needs: [changes, app, server, website, conventions]
+    needs: [changes, app, server, website, conventions, dependency-review]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
